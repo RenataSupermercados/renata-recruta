@@ -42,3 +42,4 @@ next-env.d.ts
 tests/e2e/capturas/
 test-results/
 playwright-report/
+!.env.example
