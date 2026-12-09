@@ -1,26 +1,33 @@
 @import "tailwindcss";
 
+/* Identidade visual Renata Recruta: azul-marinho, branco e neutros; destaque com moderação.
+   Ajustar os tons quando o manual de marca oficial do Supermercado Renata for enviado. */
+@theme {
+  --color-marinho-50: #eef3fb;
+  --color-marinho-100: #d6e1f3;
+  --color-marinho-200: #adc3e6;
+  --color-marinho-300: #7e9fd3;
+  --color-marinho-400: #4f78bb;
+  --color-marinho-500: #2f5a9f;
+  --color-marinho-600: #1f4582;
+  --color-marinho-700: #163566;
+  --color-marinho-800: #10284f;
+  --color-marinho-900: #0b1d3a;
+  --color-marinho-950: #071328;
+  --color-destaque-500: #e0a100;
+  --color-destaque-600: #b88400;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  @apply bg-slate-50 text-slate-900 antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-marinho-500);
+  outline-offset: 2px;
 }
