@@ -45,7 +45,7 @@ export function FormularioCandidatura({ acao, cargo, vaga, origem, tamanhoMaximo
       )}
 
       <fieldset className="space-y-4">
-        <legend className="mb-2 text-base font-semibold text-marinho-950">Seus dados</legend>
+        <legend className="mb-2 text-base font-semibold text-marca-950">Seus dados</legend>
         <Campo rotulo="Nome completo" nome="nome" erros={e.nome} obrigatorio>
           <Entrada id="nome" name="nome" autoComplete="name" required {...inv("nome")} />
         </Campo>
@@ -66,7 +66,7 @@ export function FormularioCandidatura({ acao, cargo, vaga, origem, tamanhoMaximo
       </fieldset>
 
       <fieldset className="space-y-4">
-        <legend className="mb-2 text-base font-semibold text-marinho-950">Vaga</legend>
+        <legend className="mb-2 text-base font-semibold text-marca-950">Vaga</legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo rotulo="Cargo pretendido" nome="cargo_exibicao">
             <Entrada id="cargo_exibicao" value={cargo} readOnly disabled />
@@ -78,7 +78,7 @@ export function FormularioCandidatura({ acao, cargo, vaga, origem, tamanhoMaximo
       </fieldset>
 
       <fieldset className="space-y-4">
-        <legend className="mb-2 text-base font-semibold text-marinho-950">Formação e experiência</legend>
+        <legend className="mb-2 text-base font-semibold text-marca-950">Formação e experiência</legend>
         <Campo rotulo="Escolaridade" nome="escolaridade" erros={e.escolaridade} obrigatorio>
           <Selecao id="escolaridade" name="escolaridade" defaultValue="" required {...inv("escolaridade")}>
             <option value="" disabled>
@@ -98,7 +98,7 @@ export function FormularioCandidatura({ acao, cargo, vaga, origem, tamanhoMaximo
       </fieldset>
 
       <fieldset className="space-y-4">
-        <legend className="mb-2 text-base font-semibold text-marinho-950">Disponibilidade</legend>
+        <legend className="mb-2 text-base font-semibold text-marca-950">Disponibilidade</legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo rotulo="Disponibilidade de horário" nome="disponibilidade_horario" erros={e.disponibilidade_horario} ajuda="Ex.: manhã e tarde, finais de semana.">
             <Entrada id="disponibilidade_horario" name="disponibilidade_horario" {...inv("disponibilidade_horario")} />
@@ -117,7 +117,7 @@ export function FormularioCandidatura({ acao, cargo, vaga, origem, tamanhoMaximo
       </fieldset>
 
       <fieldset className="space-y-4">
-        <legend className="mb-2 text-base font-semibold text-marinho-950">Currículo</legend>
+        <legend className="mb-2 text-base font-semibold text-marca-950">Currículo</legend>
         <Campo
           rotulo="Anexar currículo"
           nome="curriculo"
@@ -132,7 +132,7 @@ export function FormularioCandidatura({ acao, cargo, vaga, origem, tamanhoMaximo
             accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             required
             onChange={verificarArquivo}
-            className="block w-full text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-marinho-50 file:px-4 file:py-2 file:font-medium file:text-marinho-800 hover:file:bg-marinho-100"
+            className="block w-full text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-marca-50 file:px-4 file:py-2 file:font-medium file:text-marca-800 hover:file:bg-marca-100"
           />
         </Campo>
         <Campo rotulo="Informações complementares" nome="informacoes" erros={e.informacoes} ajuda="Opcional. Algo mais que queira contar ao RH.">
@@ -143,10 +143,10 @@ export function FormularioCandidatura({ acao, cargo, vaga, origem, tamanhoMaximo
       <fieldset className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
         <legend className="sr-only">Privacidade</legend>
         <p className="text-sm text-slate-700">
-          Seus dados serão usados pelo RH do Supermercado Renata somente para este processo seletivo, com base nos
+          Seus dados serão usados pelo RH do Renata Supermercados somente para este processo seletivo, com base nos
           procedimentos preliminares à contratação (LGPD, art. 7º, V). Não pedimos informações como idade, estado civil,
           religião ou foto, e a decisão é sempre tomada por uma pessoa da equipe.{" "}
-          <Link href="/privacidade" target="_blank" className="font-medium text-marinho-700 underline">
+          <Link href="/privacidade" target="_blank" className="font-medium text-marca-700 underline">
             Leia o aviso de privacidade
           </Link>
           .

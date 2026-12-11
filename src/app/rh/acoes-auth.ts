@@ -81,7 +81,7 @@ export async function iniciarCadastroMfa(): Promise<{ ok: boolean; qr?: string; 
   for (const f of fatores?.all ?? []) {
     if (f.status === "unverified") await supabase.auth.mfa.unenroll({ factorId: f.id });
   }
-  const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `Renata Recruta ${Date.now()}` });
+  const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `Renata Supermercados RH ${Date.now()}` });
   if (error || !data) return { ok: false, mensagem: "Não foi possível iniciar a configuração. Recarregue a página." };
   return { ok: true, qr: data.totp.qr_code, segredo: data.totp.secret, fatorId: data.id };
 }

@@ -200,7 +200,7 @@ export default async function PaginaVaga({ params, searchParams }: PageProps<"/r
             <CartaoCabecalho titulo="Histórico de status" />
             <ol className="space-y-3 p-5 text-sm">
               {(historico ?? []).map((h) => (
-                <li key={h.id} className="border-l-2 border-marinho-200 pl-3">
+                <li key={h.id} className="border-l-2 border-marca-200 pl-3">
                   <p className="font-medium">
                     {h.status_anterior ? `${STATUS_VAGA[h.status_anterior as StatusVaga]} → ` : ""}
                     {STATUS_VAGA[h.status_novo as StatusVaga]}

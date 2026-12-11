@@ -27,7 +27,7 @@ const coresSelo = {
   rose: "bg-rose-50 text-rose-700 ring-rose-200",
   cyan: "bg-cyan-50 text-cyan-700 ring-cyan-200",
   zinc: "bg-zinc-100 text-zinc-600 ring-zinc-200",
-  marinho: "bg-marinho-50 text-marinho-800 ring-marinho-200",
+  marca: "bg-marca-50 text-marca-800 ring-marca-200",
 } as const;
 export type CorSelo = keyof typeof coresSelo;
 
@@ -41,7 +41,7 @@ export function Selo({ cor = "slate", className, ...props }: ComponentProps<"spa
 }
 
 const estilosAviso = {
-  info: { classe: "border-marinho-200 bg-marinho-50 text-marinho-900", Icone: Info },
+  info: { classe: "border-marca-200 bg-marca-50 text-marca-900", Icone: Info },
   sucesso: { classe: "border-emerald-200 bg-emerald-50 text-emerald-900", Icone: CheckCircle2 },
   atencao: { classe: "border-amber-200 bg-amber-50 text-amber-900", Icone: AlertTriangle },
   erro: { classe: "border-rose-200 bg-rose-50 text-rose-900", Icone: XCircle },
@@ -64,7 +64,7 @@ export function CabecalhoPagina({ titulo, descricao, acoes }: { titulo: ReactNod
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-marinho-950">{titulo}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-marca-950">{titulo}</h1>
         {descricao && <p className="mt-1 text-sm text-slate-600">{descricao}</p>}
       </div>
       {acoes && <div className="flex flex-wrap gap-2">{acoes}</div>}

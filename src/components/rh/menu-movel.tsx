@@ -14,7 +14,7 @@ export function MenuMovel({ itens }: { itens: ItemNav[] }) {
       {aberto && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-black/40" onClick={() => setAberto(false)} />
-          <div className="absolute inset-y-0 left-0 w-72 overflow-y-auto bg-marinho-950 p-4">
+          <div className="absolute inset-y-0 left-0 w-72 overflow-y-auto bg-marca-950 p-4">
             <button type="button" onClick={() => setAberto(false)} className="mb-4 rounded-lg p-2 text-white hover:bg-white/10" aria-label="Fechar menu">
               <X className="size-5" />
             </button>

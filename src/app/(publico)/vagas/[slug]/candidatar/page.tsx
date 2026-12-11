@@ -21,11 +21,11 @@ export default async function PaginaCandidatar({ params, searchParams }: PagePro
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <Link href={`/vagas/${vaga.slug}`} className="inline-flex items-center gap-1 text-sm text-marinho-700 hover:underline">
+      <Link href={`/vagas/${vaga.slug}`} className="inline-flex items-center gap-1 text-sm text-marca-700 hover:underline">
         <ArrowLeft className="size-4" aria-hidden /> Voltar para a vaga
       </Link>
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-marinho-950">Candidatura: {vaga.titulo}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-marca-950">Candidatura: {vaga.titulo}</h1>
         <p className="mt-1 text-sm text-slate-600">
           {vaga.unidade} · {vaga.unidade_cidade}/{vaga.unidade_uf}. Leva cerca de 3 minutos. Não é preciso criar senha.
         </p>

@@ -11,9 +11,9 @@ export const metadata = { title: "Resumo do dia" };
 
 function Indicador({ rotulo, valor, href, detalhe }: { rotulo: string; valor: number | null; href?: string; detalhe?: string }) {
   const conteudo = (
-    <Cartao className="h-full p-5 transition hover:border-marinho-300">
+    <Cartao className="h-full p-5 transition hover:border-marca-300">
       <p className="text-sm text-slate-500">{rotulo}</p>
-      <p className="mt-1 text-3xl font-semibold tabular-nums text-marinho-950">{valor === null ? "Sem dados" : valor}</p>
+      <p className="mt-1 text-3xl font-semibold tabular-nums text-marca-950">{valor === null ? "Sem dados" : valor}</p>
       {detalhe && <p className="mt-1 text-xs text-slate-500">{detalhe}</p>}
     </Cartao>
   );
@@ -81,7 +81,7 @@ export default async function Resumo() {
                 {vencidas.map((v) => (
                   <tr key={v.id}>
                     <Td>
-                      <Link href={`/rh/vagas/${v.id}`} className="inline-flex items-center gap-2 font-medium text-marinho-800 hover:underline">
+                      <Link href={`/rh/vagas/${v.id}`} className="inline-flex items-center gap-2 font-medium text-marca-800 hover:underline">
                         <AlertTriangle className="size-4 text-amber-500" /> {v.titulo}
                       </Link>
                     </Td>

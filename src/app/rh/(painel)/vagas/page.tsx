@@ -111,7 +111,7 @@ export default async function PaginaVagas({ searchParams }: PageProps<"/rh/vagas
                 return (
                   <tr key={v.id} className="hover:bg-slate-50">
                     <Td>
-                      <Link href={`/rh/vagas/${v.id}`} className="font-medium text-marinho-800 hover:underline">
+                      <Link href={`/rh/vagas/${v.id}`} className="font-medium text-marca-800 hover:underline">
                         {v.titulo}
                       </Link>
                       <p className="text-xs text-slate-500">

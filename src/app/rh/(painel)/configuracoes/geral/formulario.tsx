@@ -14,11 +14,11 @@ export function FormularioConfiguracoes({ cfg }: { cfg: Cfg }) {
       {() => (
         <div className="space-y-8">
           <section className="space-y-4">
-            <h2 className="font-semibold text-marinho-950">Segurança</h2>
+            <h2 className="font-semibold text-marca-950">Segurança</h2>
             <CaixaSelecao name="seguranca.mfa_obrigatorio" defaultChecked={cfg["seguranca.mfa_obrigatorio"]?.valor !== false} rotulo={d("seguranca.mfa_obrigatorio")} />
           </section>
           <section className="grid gap-4 md:grid-cols-2">
-            <h2 className="font-semibold text-marinho-950 md:col-span-2">Currículos</h2>
+            <h2 className="font-semibold text-marca-950 md:col-span-2">Currículos</h2>
             <Campo rotulo="Tamanho máximo do arquivo (MB)" nome="arquivos.tamanho_maximo_mb" ajuda="Entre 1 e 5 MB (limite do armazenamento).">
               <Entrada id="arquivos.tamanho_maximo_mb" name="arquivos.tamanho_maximo_mb" type="number" min={1} max={5} defaultValue={v("arquivos.tamanho_maximo_mb")} />
             </Campo>
@@ -27,7 +27,7 @@ export function FormularioConfiguracoes({ cfg }: { cfg: Cfg }) {
             </Campo>
           </section>
           <section className="grid gap-4 md:grid-cols-2">
-            <h2 className="font-semibold text-marinho-950 md:col-span-2">Privacidade e retenção (LGPD)</h2>
+            <h2 className="font-semibold text-marca-950 md:col-span-2">Privacidade e retenção (LGPD)</h2>
             <Campo rotulo="Retenção após encerrar a candidatura (meses)" nome="lgpd.retencao_meses_candidatura" ajuda={d("lgpd.retencao_meses_candidatura")}>
               <Entrada id="lgpd.retencao_meses_candidatura" name="lgpd.retencao_meses_candidatura" type="number" min={1} max={120} defaultValue={v("lgpd.retencao_meses_candidatura")} />
             </Campo>

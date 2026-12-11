@@ -16,15 +16,15 @@ export default async function Privacidade() {
 
   return (
     <Cartao className="prose-sm mx-auto max-w-3xl space-y-5 p-6 text-slate-700 sm:p-10">
-      <h1 className="text-2xl font-bold text-marinho-950">Aviso de privacidade — Processos seletivos</h1>
+      <h1 className="text-2xl font-bold text-marca-950">Aviso de privacidade — Processos seletivos</h1>
       <p className="text-xs text-slate-500">Versão {String(cfg["lgpd.aviso_versao"] ?? "")}</p>
 
       <section className="space-y-2">
-        <h2 className="font-semibold text-marinho-900">Quem trata seus dados</h2>
-        <p>O Supermercado Renata é o controlador dos dados enviados nesta página, usados pela equipe de Recursos Humanos.</p>
+        <h2 className="font-semibold text-marca-900">Quem trata seus dados</h2>
+        <p>O Renata Supermercados é o controlador dos dados enviados nesta página, usados pela equipe de Recursos Humanos.</p>
       </section>
       <section className="space-y-2">
-        <h2 className="font-semibold text-marinho-900">Quais dados e para quê</h2>
+        <h2 className="font-semibold text-marca-900">Quais dados e para quê</h2>
         <p>
           Nome, contato, cidade, escolaridade, experiências, disponibilidade e o currículo enviado, usados apenas para
           avaliar sua candidatura, entrar em contato, agendar entrevistas e conduzir o processo seletivo. A base legal é a
@@ -36,7 +36,7 @@ export default async function Privacidade() {
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="font-semibold text-marinho-900">Apoio de inteligência artificial</h2>
+        <h2 className="font-semibold text-marca-900">Apoio de inteligência artificial</h2>
         <p>
           Usamos ferramentas de inteligência artificial para organizar as informações do currículo e compará-las com os
           requisitos da vaga. Essa análise é só um apoio: nenhuma candidatura é aprovada ou reprovada automaticamente, e a
@@ -45,7 +45,7 @@ export default async function Privacidade() {
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="font-semibold text-marinho-900">Por quanto tempo</h2>
+        <h2 className="font-semibold text-marca-900">Por quanto tempo</h2>
         <p>
           Os dados ficam guardados durante o processo seletivo e por até {String(cfg["lgpd.retencao_meses_candidatura"] ?? 12)} meses
           após o encerramento. Se você autorizar o banco de talentos, guardamos por até {String(cfg["lgpd.retencao_meses_banco_talentos"] ?? 24)} meses
@@ -54,14 +54,14 @@ export default async function Privacidade() {
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="font-semibold text-marinho-900">Com quem compartilhamos</h2>
+        <h2 className="font-semibold text-marca-900">Com quem compartilhamos</h2>
         <p>
           Apenas com fornecedores que operam esta plataforma em nosso nome (hospedagem, armazenamento, envio de mensagens e
           processamento de currículos), sob contrato e com medidas de segurança. Não vendemos seus dados.
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="font-semibold text-marinho-900">Seus direitos</h2>
+        <h2 className="font-semibold text-marca-900">Seus direitos</h2>
         <p>
           Você pode pedir confirmação, acesso, correção, informações sobre o tratamento, retirada de autorização e exclusão dos
           dados pelo link de acompanhamento recebido após a candidatura
@@ -69,7 +69,7 @@ export default async function Privacidade() {
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="font-semibold text-marinho-900">Segurança</h2>
+        <h2 className="font-semibold text-marca-900">Segurança</h2>
         <p>
           Os currículos ficam em armazenamento privado, com acesso restrito por perfil, conexão criptografada e registro de quem
           consultou cada informação.

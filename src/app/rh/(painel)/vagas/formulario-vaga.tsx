@@ -90,7 +90,7 @@ export function FormularioVaga({
       )}
 
       <section className="space-y-4">
-        <h2 className="font-semibold text-marinho-950">Identificação</h2>
+        <h2 className="font-semibold text-marca-950">Identificação</h2>
         <div className="grid gap-4 md:grid-cols-2">
           <Campo rotulo="Cargo" nome="cargo_id" erros={e.cargo_id} obrigatorio>
             <Selecao id="cargo_id" name="cargo_id" defaultValue={v?.cargo_id ?? ""} onChange={(ev) => aoEscolherCargo(ev.target.value)}>
@@ -153,7 +153,7 @@ export function FormularioVaga({
       </section>
 
       <section className="space-y-4">
-        <h2 className="font-semibold text-marinho-950">Condições</h2>
+        <h2 className="font-semibold text-marca-950">Condições</h2>
         <div className="grid gap-4 md:grid-cols-3">
           <Campo rotulo="Quantidade de vagas" nome="quantidade" erros={e.quantidade} obrigatorio>
             <Entrada id="quantidade" name="quantidade" type="number" min={1} max={500} defaultValue={v?.quantidade ?? 1} />
@@ -195,7 +195,7 @@ export function FormularioVaga({
       </section>
 
       <section className="space-y-4">
-        <h2 className="font-semibold text-marinho-950">Descrição e requisitos</h2>
+        <h2 className="font-semibold text-marca-950">Descrição e requisitos</h2>
         <Campo rotulo="Descrição da vaga" nome="descricao" erros={e.descricao} ajuda="Obrigatória para publicar.">
           <AreaTexto id="descricao" name="descricao" rows={4} defaultValue={v?.descricao ?? ""} />
         </Campo>

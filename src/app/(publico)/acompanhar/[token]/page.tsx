@@ -31,8 +31,8 @@ export default async function Acompanhar({ params }: PageProps<"/acompanhar/[tok
   if (!a || a.anonimizado) {
     return (
       <Cartao className="mx-auto max-w-xl p-8 text-center">
-        <h1 className="text-xl font-semibold text-marinho-950">Link inválido ou expirado</h1>
-        <p className="mt-2 text-sm text-slate-600">Confira se copiou o link completo. Se precisar, fale com o RH do Supermercado Renata.</p>
+        <h1 className="text-xl font-semibold text-marca-950">Link inválido ou expirado</h1>
+        <p className="mt-2 text-sm text-slate-600">Confira se copiou o link completo. Se precisar, fale com o RH do Renata Supermercados.</p>
         <BotaoLink href="/" variante="secundario" className="mt-6">
           Ver vagas abertas
         </BotaoLink>
@@ -53,7 +53,7 @@ export default async function Acompanhar({ params }: PageProps<"/acompanhar/[tok
           <div>
             <dt className="text-xs uppercase tracking-wide text-slate-500">Situação</dt>
             <dd className="mt-1">
-              <Selo cor={a.encerrada ? "zinc" : "marinho"}>{a.situacao}</Selo>
+              <Selo cor={a.encerrada ? "zinc" : "marca"}>{a.situacao}</Selo>
             </dd>
           </div>
           <div>

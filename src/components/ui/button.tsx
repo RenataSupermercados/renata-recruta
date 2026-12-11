@@ -8,11 +8,11 @@ export const estiloBotao = cva(
   {
     variants: {
       variante: {
-        primario: "bg-marinho-800 text-white hover:bg-marinho-700 shadow-sm",
+        primario: "bg-marca-800 text-white hover:bg-marca-700 shadow-sm",
         secundario: "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50",
         fantasma: "text-slate-700 hover:bg-slate-100",
         perigo: "bg-rose-600 text-white hover:bg-rose-700",
-        destaque: "bg-destaque-500 text-marinho-950 hover:bg-destaque-600 hover:text-white",
+        destaque: "bg-destaque-500 text-white hover:bg-destaque-600",
       },
       tamanho: {
         sm: "h-8 px-3",
