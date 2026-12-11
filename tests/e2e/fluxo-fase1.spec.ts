@@ -101,7 +101,7 @@ test("Teste 1: cadastros, vaga com critérios e publicação", async ({ page }) 
   await page.getByLabel("Horário de trabalho").fill("14h às 22h20");
   await page.getByLabel("Escala").fill("6x1");
   await page.getByLabel("Salário (R$)").fill("1.900,00");
-  await page.getByLabel("Requisitos obrigatórios").fill("Ensino médio completo.");
+  await page.getByLabel("Requisitos eliminatórios").fill("Ensino médio completo.");
   await page.getByRole("button", { name: "Criar vaga como rascunho" }).click();
   await page.waitForURL(/\/rh\/vagas\/[0-9a-f-]{36}\?criada=1/);
   await expect(page.getByText("Vaga criada como rascunho")).toBeVisible();

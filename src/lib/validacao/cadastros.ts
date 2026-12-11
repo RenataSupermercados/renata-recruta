@@ -28,5 +28,8 @@ export const cargoSchema = z.object({
   descricao: textoOpcional(4000),
   atividades: textoOpcional(4000),
   escolaridade: textoOpcional(200),
+  escala: textoOpcional(120),
+  requisitos_obrigatorios: textoOpcional(4000),
+  requisitos_desejaveis: textoOpcional(4000),
   ativo: checkbox,
 });

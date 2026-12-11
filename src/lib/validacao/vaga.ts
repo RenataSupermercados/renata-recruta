@@ -86,10 +86,26 @@ export const vagaSchema = z
     conhecimentos: textoOpcional(2000),
     atividades: textoOpcional(4000),
     descricao: textoOpcional(6000),
+    motivo: textoOpcional(120),
+    substitui: textoOpcional(120),
+    solicitante: textoOpcional(120),
+    aprovado_por: textoOpcional(120),
+    data_requisicao: data,
+    data_aprovacao: data,
+    data_integracao: data,
+    data_fechamento: data,
   })
   .refine((v) => !v.data_encerramento || !v.data_abertura || v.data_encerramento >= v.data_abertura, {
     path: ["data_encerramento"],
     message: "O prazo de encerramento deve ser depois da abertura.",
+  })
+  .refine((v) => !v.data_aprovacao || !v.data_requisicao || v.data_aprovacao >= v.data_requisicao, {
+    path: ["data_aprovacao"],
+    message: "A aprovação deve ser no dia da requisição ou depois.",
+  })
+  .refine((v) => !v.data_fechamento || v.data_fechamento >= (v.data_aprovacao ?? v.data_abertura ?? ""), {
+    path: ["data_fechamento"],
+    message: "A proposta aceita deve ser depois da aprovação da vaga.",
   })
   .refine((v) => !v.salario_divulgar || v.salario !== null, {
     path: ["salario"],

@@ -85,3 +85,56 @@ export async function responderSolicitacao(id: string, _e: EstadoAcao, fd: FormD
     return { ok: true, mensagem: "Solicitação atualizada." };
   });
 }
+
+/** Um item por linha, sem linhas vazias nem repetidas. */
+const linhas = (max: number, tamanho: number) =>
+  z
+    .string()
+    .transform((t) => [...new Set(t.split("\n").map((l) => l.trim()).filter(Boolean))])
+    .pipe(z.array(z.string().max(tamanho, `Use no máximo ${tamanho} caracteres por linha.`)).max(max, `Use no máximo ${max} linhas.`));
+const link = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((v) => !v || /^https:\/\/\S+$/.test(v), "Use um link completo, começando com https://");
+const mensagem = z.string().trim().min(1, "A mensagem não pode ficar vazia.").max(2000);
+
+const listasSchema = z.object({
+  "vagas.motivos": linhas(30, 80),
+  "vagas.meta_dias_uteis": z.coerce.number().int().min(1).max(90),
+  "testes.link_herrmann": link,
+  "testes.link_veca": link,
+  "entrevista.endereco": z.string().trim().max(200),
+  "entrevista.janelas": linhas(10, 20).refine((js) => js.every((j) => /^\d{2}:\d{2}-\d{2}:\d{2}$/.test(j) && j.slice(0, 5) < j.slice(6)), "Use o formato 08:30-11:30, um por linha."),
+  "entrevista.duracao_min": z.coerce.number().int().min(10).max(240),
+  "whatsapp.msg_testes": mensagem,
+  "whatsapp.msg_entrevista": mensagem,
+  "whatsapp.msg_aprovacao": mensagem,
+  "whatsapp.msg_retorno": mensagem,
+});
+const CHAVES_LISTAS = Object.keys(listasSchema.shape) as (keyof z.infer<typeof listasSchema>)[];
+
+export async function salvarListasMensagens(_e: EstadoAcao, fd: FormData): Promise<EstadoAcao> {
+  return executarAcao(async () => {
+    const sessao = await exigirPermissaoAcao("configuracoes.gerenciar");
+    const bruto = Object.fromEntries(CHAVES_LISTAS.map((k) => [k, String(fd.get(k) ?? "")]));
+    const parsed = listasSchema.safeParse(bruto);
+    if (!parsed.success) {
+      const erros: Record<string, string[]> = {};
+      for (const i of parsed.error.issues) (erros[String(i.path[0])] ??= []).push(i.message);
+      return { ok: false, mensagem: "Revise os campos destacados.", erros };
+    }
+    const db = await supabaseServidor();
+    for (const [chave, valor] of Object.entries(parsed.data)) {
+      const { error, count } = await db
+        .from("configuracoes")
+        .update({ valor, atualizado_por: sessao.id, atualizado_em: new Date().toISOString() }, { count: "exact" })
+        .eq("chave", chave);
+      if (error) return { ok: false, mensagem: mensagemErroBanco(error) };
+      if (!count) return { ok: false, mensagem: "Falta atualizar o banco de dados: rode o arquivo 4-modelo-vagas.sql no Supabase." };
+    }
+    await db.rpc("registrar_auditoria", { p_acao: "salvar_listas_mensagens", p_entidade: "configuracoes", p_entidade_id: null, p_detalhes: { chaves: Object.keys(parsed.data) } });
+    revalidatePath("/rh/configuracoes/mensagens");
+    return { ok: true, mensagem: "Ajustes salvos." };
+  });
+}

@@ -13,7 +13,7 @@ export default async function PaginaCargo({ params }: PageProps<"/rh/configuraco
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const db = await supabaseServidor();
   const [{ data: cargo }, { data: criterios }, { data: departamentos }] = await Promise.all([
-    db.from("cargos").select("id, nome, departamento_id, descricao, atividades, escolaridade, ativo").eq("id", id).maybeSingle(),
+    db.from("cargos").select("id, nome, departamento_id, descricao, atividades, escolaridade, escala, requisitos_obrigatorios, requisitos_desejaveis, ativo").eq("id", id).maybeSingle(),
     db.from("cargo_criterios_padrao").select("nome, tipo, peso, descricao, justificativa_legal").eq("cargo_id", id).order("ordem"),
     db.from("departamentos").select("id, nome").order("nome"),
   ]);

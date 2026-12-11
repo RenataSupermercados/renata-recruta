@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 import { Aviso, Cartao, CartaoCabecalho, CabecalhoPagina, Tabela, Td, Th, Vazio } from "@/components/ui/basicos";
+import { FaixaNumeros } from "@/components/rh/faixa-numeros";
 import { SeloStatusVaga } from "@/components/rh/selo-status-vaga";
 import { exigirSessao } from "@/lib/auth/dal";
 import { supabaseServidor } from "@/lib/supabase/server";
-import { diasAtrasISO, formatarData, hojeSP } from "@/lib/texto";
+import { formatarData, hojeSP } from "@/lib/texto";
 import type { StatusVaga } from "@/lib/validacao/vaga";
 
 export const metadata = { title: "Resumo do dia" };
@@ -25,16 +26,12 @@ export default async function Resumo() {
   const db = await supabaseServidor();
   const hoje = hojeSP();
   const inicioHoje = `${hoje}T00:00:00-03:00`;
-  const seteDias = diasAtrasISO(7);
   const veVagas = sessao.permissoes.has("vagas.ver");
   const veCand = sessao.permissoes.has("candidatos.ver");
 
   const contar = async (q: PromiseLike<{ count: number | null }>) => (await q).count ?? 0;
-  const [abertas, rascunhos, recebidasHoje, recebidas7, aguardando, prazoVencido, pedidosLgpd, aviso] = await Promise.all([
-    veVagas ? contar(db.from("vagas").select("id", { count: "exact", head: true }).in("status", ["aberta", "em_recrutamento", "em_entrevistas"])) : null,
-    veVagas ? contar(db.from("vagas").select("id", { count: "exact", head: true }).in("status", ["rascunho", "aguardando_aprovacao"])) : null,
+  const [recebidasHoje, aguardando, prazoVencido, pedidosLgpd, aviso] = await Promise.all([
     veCand ? contar(db.from("candidaturas").select("id", { count: "exact", head: true }).gte("recebida_em", inicioHoje)) : null,
-    veCand ? contar(db.from("candidaturas").select("id", { count: "exact", head: true }).gte("recebida_em", seteDias)) : null,
     veCand ? contar(db.from("candidaturas").select("id, etapas_funil!inner(codigo)", { count: "exact", head: true }).in("etapas_funil.codigo", ["curriculo_recebido", "aguardando_analise"])) : null,
     veVagas
       ? db.from("vagas").select("id, titulo, status, data_encerramento").in("status", ["aberta", "em_recrutamento", "em_entrevistas"]).lt("data_encerramento", hoje).order("data_encerramento").limit(10)
@@ -55,10 +52,9 @@ export default async function Resumo() {
           </Link>
         </Aviso>
       )}
+      <FaixaNumeros sessao={sessao} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {veVagas && <Indicador rotulo="Vagas abertas" valor={abertas} href="/rh/vagas?status=aberta" detalhe={`${rascunhos} em rascunho ou aguardando aprovação`} />}
         {veCand && <Indicador rotulo="Currículos recebidos hoje" valor={recebidasHoje} />}
-        {veCand && <Indicador rotulo="Currículos nos últimos 7 dias" valor={recebidas7} />}
         {veCand && <Indicador rotulo="Aguardando análise" valor={aguardando} />}
         {pedidosLgpd !== null && <Indicador rotulo="Pedidos LGPD em aberto" valor={pedidosLgpd} href="/rh/titulares" />}
       </div>

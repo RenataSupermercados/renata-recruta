@@ -11,6 +11,9 @@ export type Cargo = {
   descricao: string | null;
   atividades: string | null;
   escolaridade: string | null;
+  escala: string | null;
+  requisitos_obrigatorios: string | null;
+  requisitos_desejaveis: string | null;
   ativo: boolean;
 };
 
@@ -43,6 +46,23 @@ export function FormularioCargo({ cargo, departamentos }: { cargo?: Cargo; depar
           <Campo rotulo="Escolaridade exigida" nome="escolaridade" erros={e.escolaridade}>
             <Entrada id="escolaridade" name="escolaridade" defaultValue={cargo?.escolaridade ?? ""} />
           </Campo>
+          <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+            <p className="text-sm font-semibold text-marca-950">Modelo para novas vagas</p>
+            <p className="mb-3 text-xs text-slate-500">Ao abrir uma vaga deste cargo, estes campos já vêm preenchidos. Na vaga você ajusta à realidade da loja.</p>
+            <div className="space-y-4">
+              <Campo rotulo="Turno / escala" nome="escala" erros={e.escala}>
+                <Entrada id="escala" name="escala" defaultValue={cargo?.escala ?? ""} placeholder="Ex.: 6x1, revezamento de turnos" />
+              </Campo>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Campo rotulo="Requisitos eliminatórios (um por linha)" nome="requisitos_obrigatorios" erros={e.requisitos_obrigatorios}>
+                  <AreaTexto id="requisitos_obrigatorios" name="requisitos_obrigatorios" defaultValue={cargo?.requisitos_obrigatorios ?? ""} />
+                </Campo>
+                <Campo rotulo="Requisitos desejáveis (um por linha)" nome="requisitos_desejaveis" erros={e.requisitos_desejaveis}>
+                  <AreaTexto id="requisitos_desejaveis" name="requisitos_desejaveis" defaultValue={cargo?.requisitos_desejaveis ?? ""} />
+                </Campo>
+              </div>
+            </div>
+          </div>
           <CaixaSelecao name="ativo" defaultChecked={cargo?.ativo ?? true} rotulo="Cargo ativo" />
         </>
       )}

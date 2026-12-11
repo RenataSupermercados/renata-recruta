@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { Cartao, CabecalhoPagina, Tabela, Td, Th, Vazio } from "@/components/ui/basicos";
+import { Cartao, CabecalhoPagina, Vazio } from "@/components/ui/basicos";
+import { FaixaNumeros } from "@/components/rh/faixa-numeros";
 import { Botao, BotaoLink } from "@/components/ui/button";
 import { Entrada, Selecao } from "@/components/ui/campos";
 import { SeloStatusVaga } from "@/components/rh/selo-status-vaga";
 import { exigirPermissaoPagina } from "@/lib/auth/dal";
 import { supabaseServidor } from "@/lib/supabase/server";
+import { codigoVaga, diasUteisDaVaga, formatarDiaCurto, STATUS_EM_ANDAMENTO } from "@/lib/dias-uteis";
 import { formatarData, hojeSP } from "@/lib/texto";
 import { STATUS_VAGA, type StatusVaga } from "@/lib/validacao/vaga";
 
@@ -24,17 +26,20 @@ export default async function PaginaVagas({ searchParams }: PageProps<"/rh/vagas
   const db = await supabaseServidor();
   let consulta = db
     .from("vagas")
-    .select("id, numero, slug, titulo, status, quantidade, data_abertura, data_encerramento, unidades(nome), recrutador:usuarios!vagas_recrutador_id_fkey(nome), candidaturas(count)", { count: "exact" })
+    .select("id, numero, slug, titulo, status, quantidade, motivo, data_abertura, data_aprovacao, data_integracao, data_encerramento, data_fechamento, unidades(nome), departamentos(nome), recrutador:usuarios!vagas_recrutador_id_fkey(nome), candidaturas(count)", { count: "exact" })
     .order(ordem, { ascending: ordem === "titulo", nullsFirst: false })
     .range((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA - 1);
   if (q) consulta = consulta.ilike("titulo", `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
   if (status) consulta = consulta.eq("status", status);
   if (unidade) consulta = consulta.eq("unidade_id", unidade);
 
-  const [{ data: vagas, count, error }, { data: unidades }] = await Promise.all([
+  const [{ data: vagas, count, error }, { data: unidades }, { data: metaCfg }] = await Promise.all([
     consulta,
     db.from("unidades").select("id, nome").order("nome"),
+    db.rpc("config_int", { p_chave: "vagas.meta_dias_uteis", p_padrao: 10 }),
   ]);
+  const meta = typeof metaCfg === "number" ? metaCfg : 10;
+  const podeGerenciar = sessao.permissoes.has("vagas.gerenciar");
   if (error) throw new Error(error.message);
   const total = count ?? 0;
   const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
@@ -62,6 +67,7 @@ export default async function PaginaVagas({ searchParams }: PageProps<"/rh/vagas
           ) : undefined
         }
       />
+      <FaixaNumeros sessao={sessao} />
       <Cartao>
         <form className="grid gap-3 border-b border-slate-100 p-4 md:grid-cols-[1fr_12rem_12rem_12rem_auto]">
           <Entrada name="q" defaultValue={q} placeholder="Buscar pelo título" aria-label="Buscar pelo título" />
@@ -84,7 +90,7 @@ export default async function PaginaVagas({ searchParams }: PageProps<"/rh/vagas
           <Selecao name="ordem" defaultValue={String(sp.ordem ?? "")} aria-label="Ordenar">
             <option value="">Mais recentes</option>
             <option value="titulo">Título (A–Z)</option>
-            <option value="encerramento">Prazo de encerramento</option>
+            <option value="encerramento">Inscrições até</option>
           </Selecao>
           <Botao type="submit" variante="secundario">
             Filtrar
@@ -93,47 +99,65 @@ export default async function PaginaVagas({ searchParams }: PageProps<"/rh/vagas
         {!vagas?.length ? (
           <Vazio titulo="Nenhuma vaga encontrada" descricao={q || status || unidade ? "Ajuste os filtros." : "Crie a primeira vaga para começar a receber candidaturas."} />
         ) : (
-          <Tabela>
-            <thead>
-              <tr>
-                <Th>Vaga</Th>
-                <Th>Unidade</Th>
-                <Th>Status</Th>
-                <Th className="text-right">Candidaturas</Th>
-                <Th>Abertura</Th>
-                <Th>Prazo</Th>
-                <Th>Recrutador</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {vagas.map((v) => {
-                const atrasada = v.data_encerramento && v.data_encerramento < hoje && ["aberta", "em_recrutamento", "em_entrevistas"].includes(v.status);
-                return (
-                  <tr key={v.id} className="hover:bg-slate-50">
-                    <Td>
-                      <Link href={`/rh/vagas/${v.id}`} className="font-medium text-marca-800 hover:underline">
+          <div className="grid gap-4 p-4 md:grid-cols-2 xl:grid-cols-3">
+            {vagas.map((v) => {
+              const contagem = diasUteisDaVaga(v, hoje);
+              const acimaMeta = contagem && !contagem.fechada && contagem.dias > meta;
+              const prazoVencido = v.data_encerramento && v.data_encerramento < hoje && (STATUS_EM_ANDAMENTO as readonly string[]).includes(v.status);
+              const candidaturas = (v.candidaturas as unknown as { count: number }[])[0]?.count ?? 0;
+              const detalhes = [
+                codigoVaga(v.numero),
+                (v.unidades as unknown as { nome: string } | null)?.nome,
+                (v.departamentos as unknown as { nome: string } | null)?.nome,
+                `${v.quantidade} ${v.quantidade === 1 ? "vaga" : "vagas"}`,
+                v.motivo,
+              ].filter(Boolean);
+              return (
+                <article key={v.id} className="flex flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+                  <div className="flex items-start justify-between gap-3">
+                    <h2 className="text-lg font-bold leading-tight text-marca-950">
+                      <Link href={`/rh/vagas/${v.id}`} className="hover:underline">
                         {v.titulo}
                       </Link>
-                      <p className="text-xs text-slate-500">
-                        #{v.numero} · {v.quantidade} {v.quantidade === 1 ? "posição" : "posições"}
-                      </p>
-                    </Td>
-                    <Td>{(v.unidades as unknown as { nome: string })?.nome}</Td>
-                    <Td>
-                      <SeloStatusVaga status={v.status as StatusVaga} />
-                    </Td>
-                    <Td className="text-right tabular-nums">{(v.candidaturas as unknown as { count: number }[])[0]?.count ?? 0}</Td>
-                    <Td>{formatarData(v.data_abertura)}</Td>
-                    <Td className={atrasada ? "font-medium text-rose-600" : undefined}>
-                      {formatarData(v.data_encerramento)}
-                      {atrasada && <span className="block text-xs">Prazo vencido</span>}
-                    </Td>
-                    <Td>{(v.recrutador as unknown as { nome: string } | null)?.nome ?? "—"}</Td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </Tabela>
+                    </h2>
+                    <SeloStatusVaga status={v.status as StatusVaga} />
+                  </div>
+                  <p className="mt-1 text-sm text-slate-500">{detalhes.join(" · ")}</p>
+                  <p className="mt-2 text-sm text-slate-700">
+                    Abertura <b>{formatarDiaCurto(v.data_abertura)}</b>
+                    {v.data_integracao && (
+                      <>
+                        {" "}
+                        → integração <b>{formatarDiaCurto(v.data_integracao)}</b>
+                      </>
+                    )}
+                  </p>
+                  {contagem && (
+                    <p className={acimaMeta ? "text-sm font-semibold text-destaque-600" : "text-sm text-slate-500"}>
+                      {contagem.fechada
+                        ? `Fechada em ${contagem.dias} ${contagem.dias === 1 ? "dia útil" : "dias úteis"}`
+                        : `${contagem.dias} ${contagem.dias === 1 ? "dia útil" : "dias úteis"} em aberto${acimaMeta ? ` — acima da meta de ${meta}` : ""}`}
+                    </p>
+                  )}
+                  {prazoVencido && <p className="text-sm font-medium text-rose-600">Inscrições venceram em {formatarData(v.data_encerramento)}</p>}
+                  <p className="mt-1 text-sm text-slate-500">
+                    {candidaturas} {candidaturas === 1 ? "candidatura" : "candidaturas"}
+                    {(v.recrutador as unknown as { nome: string } | null)?.nome && ` · ${(v.recrutador as unknown as { nome: string }).nome}`}
+                  </p>
+                  <div className="mt-auto flex gap-2 pt-3">
+                    <BotaoLink href={`/rh/vagas/${v.id}`} tamanho="sm">
+                      Ver vaga
+                    </BotaoLink>
+                    {podeGerenciar && !["preenchida", "cancelada", "encerrada"].includes(v.status) && (
+                      <BotaoLink href={`/rh/vagas/${v.id}/editar`} variante="secundario" tamanho="sm">
+                        Editar
+                      </BotaoLink>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         )}
         {paginas > 1 && (
           <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-sm">
