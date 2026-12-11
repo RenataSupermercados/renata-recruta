@@ -7,7 +7,8 @@ import { SeloStatusVaga } from "@/components/rh/selo-status-vaga";
 import { exigirPermissaoPagina } from "@/lib/auth/dal";
 import { env } from "@/lib/env";
 import { supabaseServidor } from "@/lib/supabase/server";
-import { formatarData, formatarDataHora, formatarMoeda } from "@/lib/texto";
+import { codigoVaga, diasUteisDaVaga, formatarDiaCurto } from "@/lib/dias-uteis";
+import { formatarData, formatarDataHora, formatarMoeda, hojeSP } from "@/lib/texto";
 import { ORIGENS } from "@/lib/validacao/candidatura";
 import { STATUS_PUBLICADOS, STATUS_VAGA, TIPOS_CONTRATACAO, type StatusVaga } from "@/lib/validacao/vaga";
 import { alterarStatusVaga, duplicarVaga, salvarCriteriosVaga } from "../acoes";
@@ -53,6 +54,10 @@ export default async function PaginaVaga({ params, searchParams }: PageProps<"/r
   type Linha = { id: string; recebida_em: string; origem: string; dados_formulario: Record<string, string>; etapas_funil: { nome: string } | null; candidatos?: { nome: string; cidade: string | null } | null };
   const candidaturas = (candidaturasRes.data ?? []) as unknown as Linha[];
 
+  const { data: metaCfg } = await db.rpc("config_int", { p_chave: "vagas.meta_dias_uteis", p_padrao: 10 });
+  const meta = typeof metaCfg === "number" ? metaCfg : 10;
+  const contagem = diasUteisDaVaga(vaga, hojeSP());
+
   const dados: [string, string | null][] = [
     ["Cargo", (vaga.cargos as { nome: string } | null)?.nome ?? null],
     ["Unidade", vaga.unidades ? `${(vaga.unidades as { nome: string }).nome}` : null],
@@ -60,8 +65,19 @@ export default async function PaginaVaga({ params, searchParams }: PageProps<"/r
     ["Quantidade", String(vaga.quantidade)],
     ["Gestor responsável", (vaga.gestor as { nome: string } | null)?.nome ?? null],
     ["Recrutador", (vaga.recrutador as { nome: string } | null)?.nome ?? null],
-    ["Abertura", formatarData(vaga.data_abertura)],
-    ["Prazo de encerramento", vaga.data_encerramento ? formatarData(vaga.data_encerramento) : null],
+    ["Motivo", vaga.motivo ? `${vaga.motivo}${vaga.substitui ? ` (substitui ${vaga.substitui})` : ""}` : null],
+    ["Solicitante", vaga.solicitante],
+    ["Aprovado por", vaga.aprovado_por],
+    ["Requisição", vaga.data_requisicao ? formatarData(vaga.data_requisicao) : null],
+    ["Aprovação", vaga.data_aprovacao ? formatarData(vaga.data_aprovacao) : null],
+    ["Abertura", formatarDiaCurto(vaga.data_abertura)],
+    ["Integração", vaga.data_integracao ? formatarDiaCurto(vaga.data_integracao) : null],
+    ["Inscrições até", vaga.data_encerramento ? formatarData(vaga.data_encerramento) : null],
+    ["Proposta aceita", vaga.data_fechamento ? formatarData(vaga.data_fechamento) : null],
+    [
+      "Dias úteis",
+      contagem ? `${contagem.dias} ${contagem.fechada ? "até o fechamento" : "em aberto"}${!contagem.fechada && contagem.dias > meta ? ` (acima da meta de ${meta})` : ""}` : null,
+    ],
     ["Contratação", TIPOS_CONTRATACAO[vaga.tipo_contratacao as keyof typeof TIPOS_CONTRATACAO]],
     ["Jornada", vaga.jornada],
     ["Horário", vaga.horario],
@@ -77,7 +93,7 @@ export default async function PaginaVaga({ params, searchParams }: PageProps<"/r
             {vaga.titulo} <SeloStatusVaga status={status} />
           </span>
         }
-        descricao={`Vaga #${vaga.numero} · criada em ${formatarDataHora(vaga.criado_em)}${vaga.versao_criterios ? ` · critérios v${vaga.versao_criterios}` : ""}`}
+        descricao={`${codigoVaga(vaga.numero)} · criada em ${formatarDataHora(vaga.criado_em)}${vaga.versao_criterios ? ` · critérios v${vaga.versao_criterios}` : ""}`}
         acoes={
           podeGerenciar ? (
             <>

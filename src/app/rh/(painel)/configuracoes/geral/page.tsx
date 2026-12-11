@@ -12,7 +12,7 @@ export default async function Geral() {
   const cfg = Object.fromEntries((data ?? []).map((c) => [c.chave, c]));
   return (
     <>
-      <CabecalhoPagina titulo="Configurações" descricao="Segurança, arquivos e privacidade (LGPD)." />
+      <CabecalhoPagina titulo="Segurança e LGPD" descricao="Segurança, arquivos e privacidade (LGPD)." />
       <Cartao className="p-5 sm:p-8">
         <FormularioConfiguracoes cfg={cfg} />
       </Cartao>

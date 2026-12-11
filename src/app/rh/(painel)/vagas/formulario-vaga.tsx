@@ -1,11 +1,12 @@
 "use client";
 
 import { useFormulario } from "@/components/ui/use-formulario";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Aviso } from "@/components/ui/basicos";
 import { AreaTexto, CaixaSelecao, Campo, Entrada, Selecao } from "@/components/ui/campos";
 import { BotaoEnviar } from "@/components/ui/enviar";
 import type { EstadoAcao } from "@/lib/estado-acao";
+import { diaDaSemana, formatarDiaCurto, somarDias } from "@/lib/dias-uteis";
 import { TIPOS_CONTRATACAO } from "@/lib/validacao/vaga";
 
 export type VagaForm = {
@@ -32,10 +33,26 @@ export type VagaForm = {
   conhecimentos: string | null;
   atividades: string | null;
   descricao: string | null;
+  motivo: string | null;
+  substitui: string | null;
+  solicitante: string | null;
+  aprovado_por: string | null;
+  data_requisicao: string | null;
+  data_aprovacao: string | null;
+  data_integracao: string | null;
+  data_fechamento: string | null;
 };
 
 type Opcao = { id: string; nome: string };
-type CargoOpcao = Opcao & { departamento_id: string | null; descricao: string | null; atividades: string | null; escolaridade: string | null };
+type CargoOpcao = Opcao & {
+  departamento_id: string | null;
+  descricao: string | null;
+  atividades: string | null;
+  escolaridade: string | null;
+  escala: string | null;
+  requisitos_obrigatorios: string | null;
+  requisitos_desejaveis: string | null;
+};
 
 export function FormularioVaga({
   acao,
@@ -45,6 +62,7 @@ export function FormularioVaga({
   departamentos,
   gestores,
   recrutadores,
+  motivos,
   hoje,
 }: {
   acao: (e: EstadoAcao, fd: FormData) => Promise<EstadoAcao>;
@@ -54,6 +72,7 @@ export function FormularioVaga({
   departamentos: Opcao[];
   gestores: Opcao[];
   recrutadores: Opcao[];
+  motivos: string[];
   hoje: string;
 }) {
   const { estado, aoEnviar, pendente } = useFormulario(acao);
@@ -78,9 +97,21 @@ export function FormularioVaga({
     preencher("atividades", c.atividades);
     preencher("escolaridade", c.escolaridade);
     preencher("departamento_id", c.departamento_id);
+    preencher("escala", c.escala);
+    preencher("requisitos_obrigatorios", c.requisitos_obrigatorios);
+    preencher("requisitos_desejaveis", c.requisitos_desejaveis);
   }
 
   const v = vaga;
+  const [abertura, setAbertura] = useState(v?.data_abertura ?? hoje);
+  const [integracao, setIntegracao] = useState(v?.data_integracao ?? (v ? "" : somarDias(hoje, 6)));
+  const [integracaoManual, setIntegracaoManual] = useState(Boolean(v?.data_integracao));
+  /** Integração sugerida: 6 dias depois da abertura (abertura na terça → integração na segunda). */
+  function aoMudarAbertura(valor: string) {
+    setAbertura(valor);
+    if (!integracaoManual && /^\d{4}-\d{2}-\d{2}$/.test(valor)) setIntegracao(somarDias(valor, 6));
+  }
+  const opcoesMotivo = v?.motivo && !motivos.includes(v.motivo) ? [...motivos, v.motivo] : motivos;
   return (
     <form ref={form} onSubmit={aoEnviar} className="space-y-8" noValidate>
       {estado.mensagem && !estado.ok && (
@@ -153,15 +184,70 @@ export function FormularioVaga({
       </section>
 
       <section className="space-y-4">
+        <div>
+          <h2 className="font-semibold text-marca-950">Controle da vaga</h2>
+          <p className="text-sm text-slate-500">Uso interno do RH. Não aparece no portal de vagas.</p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          <Campo rotulo="Motivo" nome="motivo" erros={e.motivo} ajuda={motivos.length ? undefined : "Cadastre os motivos em Ajustes › Listas e mensagens."}>
+            <Selecao id="motivo" name="motivo" defaultValue={v?.motivo ?? ""}>
+              <option value="">—</option>
+              {opcoesMotivo.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </Selecao>
+          </Campo>
+          <Campo rotulo="Substitui (nome)" nome="substitui" erros={e.substitui}>
+            <Entrada id="substitui" name="substitui" defaultValue={v?.substitui ?? ""} />
+          </Campo>
+          <Campo rotulo="Solicitante" nome="solicitante" erros={e.solicitante}>
+            <Entrada id="solicitante" name="solicitante" defaultValue={v?.solicitante ?? ""} placeholder="Quem pediu a vaga" />
+          </Campo>
+          <Campo rotulo="Aprovado por" nome="aprovado_por" erros={e.aprovado_por}>
+            <Entrada id="aprovado_por" name="aprovado_por" defaultValue={v?.aprovado_por ?? ""} />
+          </Campo>
+          <Campo rotulo="Data da requisição" nome="data_requisicao" erros={e.data_requisicao}>
+            <Entrada id="data_requisicao" name="data_requisicao" type="date" defaultValue={v?.data_requisicao ?? (v ? "" : hoje)} />
+          </Campo>
+          <Campo rotulo="Data de aprovação" nome="data_aprovacao" erros={e.data_aprovacao} ajuda="A contagem de dias úteis começa aqui.">
+            <Entrada id="data_aprovacao" name="data_aprovacao" type="date" defaultValue={v?.data_aprovacao ?? (v ? "" : hoje)} />
+          </Campo>
+          <Campo
+            rotulo="Abertura do processo"
+            nome="data_abertura"
+            erros={e.data_abertura}
+            obrigatorio
+            ajuda={abertura && diaDaSemana(abertura) !== 2 ? `Atenção: ${formatarDiaCurto(abertura)} não é terça-feira.` : "Combinado: abrir na terça-feira."}
+          >
+            <Entrada id="data_abertura" name="data_abertura" type="date" value={abertura} onChange={(ev) => aoMudarAbertura(ev.target.value)} />
+          </Campo>
+          <Campo rotulo="Integração" nome="data_integracao" erros={e.data_integracao} ajuda="Sugerida: 6 dias depois da abertura.">
+            <Entrada
+              id="data_integracao"
+              name="data_integracao"
+              type="date"
+              value={integracao}
+              onChange={(ev) => {
+                setIntegracao(ev.target.value);
+                setIntegracaoManual(true);
+              }}
+            />
+          </Campo>
+          <Campo rotulo="Fechamento (proposta aceita)" nome="data_fechamento" erros={e.data_fechamento} ajuda="Encerra a contagem de dias úteis.">
+            <Entrada id="data_fechamento" name="data_fechamento" type="date" defaultValue={v?.data_fechamento ?? ""} />
+          </Campo>
+        </div>
+      </section>
+
+      <section className="space-y-4">
         <h2 className="font-semibold text-marca-950">Condições</h2>
         <div className="grid gap-4 md:grid-cols-3">
           <Campo rotulo="Quantidade de vagas" nome="quantidade" erros={e.quantidade} obrigatorio>
             <Entrada id="quantidade" name="quantidade" type="number" min={1} max={500} defaultValue={v?.quantidade ?? 1} />
           </Campo>
-          <Campo rotulo="Data de abertura" nome="data_abertura" erros={e.data_abertura} obrigatorio>
-            <Entrada id="data_abertura" name="data_abertura" type="date" defaultValue={v?.data_abertura ?? hoje} />
-          </Campo>
-          <Campo rotulo="Prazo para encerramento" nome="data_encerramento" erros={e.data_encerramento}>
+          <Campo rotulo="Inscrições até" nome="data_encerramento" erros={e.data_encerramento} ajuda="Prazo exibido no portal de vagas.">
             <Entrada id="data_encerramento" name="data_encerramento" type="date" defaultValue={v?.data_encerramento ?? ""} />
           </Campo>
           <Campo rotulo="Tipo de contratação" nome="tipo_contratacao" erros={e.tipo_contratacao} obrigatorio>
@@ -179,7 +265,7 @@ export function FormularioVaga({
           <Campo rotulo="Horário de trabalho" nome="horario" erros={e.horario}>
             <Entrada id="horario" name="horario" defaultValue={v?.horario ?? ""} placeholder="Ex.: 14h às 22h20" />
           </Campo>
-          <Campo rotulo="Escala" nome="escala" erros={e.escala}>
+          <Campo rotulo="Turno / escala" nome="escala" erros={e.escala}>
             <Entrada id="escala" name="escala" defaultValue={v?.escala ?? ""} placeholder="Ex.: 6x1" />
           </Campo>
           <Campo rotulo="Salário (R$)" nome="salario" erros={e.salario}>
@@ -203,7 +289,7 @@ export function FormularioVaga({
           <AreaTexto id="atividades" name="atividades" rows={4} defaultValue={v?.atividades ?? ""} />
         </Campo>
         <div className="grid gap-4 md:grid-cols-2">
-          <Campo rotulo="Requisitos obrigatórios" nome="requisitos_obrigatorios" erros={e.requisitos_obrigatorios}>
+          <Campo rotulo="Requisitos eliminatórios / obrigatórios" nome="requisitos_obrigatorios" erros={e.requisitos_obrigatorios}>
             <AreaTexto id="requisitos_obrigatorios" name="requisitos_obrigatorios" defaultValue={v?.requisitos_obrigatorios ?? ""} />
           </Campo>
           <Campo rotulo="Requisitos desejáveis" nome="requisitos_desejaveis" erros={e.requisitos_desejaveis}>
