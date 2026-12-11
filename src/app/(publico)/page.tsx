@@ -28,9 +28,9 @@ export default async function PaginaVagas({ searchParams }: PageProps<"/">) {
 
   return (
     <div className="space-y-8">
-      <section className="rounded-2xl bg-gradient-to-br from-marinho-800 to-marinho-950 px-6 py-10 text-white sm:px-10">
+      <section className="rounded-2xl bg-gradient-to-br from-marca-800 to-marca-950 px-6 py-10 text-white sm:px-10">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Faça parte do time Renata</h1>
-        <p className="mt-2 max-w-2xl text-marinho-100">
+        <p className="mt-2 max-w-2xl text-marca-100">
           Consulte as vagas abertas nas nossas unidades e candidate-se em poucos minutos, pelo celular ou computador.
         </p>
         <form className="mt-6 grid gap-3 sm:grid-cols-[1fr_16rem_auto]" role="search" action="/">
@@ -56,7 +56,7 @@ export default async function PaginaVagas({ searchParams }: PageProps<"/">) {
       </section>
 
       <section aria-labelledby="titulo-lista">
-        <h2 id="titulo-lista" className="mb-4 text-lg font-semibold text-marinho-950">
+        <h2 id="titulo-lista" className="mb-4 text-lg font-semibold text-marca-950">
           {total === 0 ? "Vagas abertas" : `${total} ${total === 1 ? "vaga aberta" : "vagas abertas"}`}
         </h2>
         {vagas.length === 0 ? (
@@ -73,9 +73,9 @@ export default async function PaginaVagas({ searchParams }: PageProps<"/">) {
               <li key={v.id}>
                 <Link
                   href={`/vagas/${v.slug}`}
-                  className="group flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-marinho-300 hover:shadow-md"
+                  className="group flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-marca-300 hover:shadow-md"
                 >
-                  <span className="text-lg font-semibold text-marinho-900 group-hover:underline">{v.titulo}</span>
+                  <span className="text-lg font-semibold text-marca-900 group-hover:underline">{v.titulo}</span>
                   <span className="mt-2 flex items-center gap-1.5 text-sm text-slate-600">
                     <MapPin className="size-4" aria-hidden />
                     {v.unidade} · {v.unidade_cidade}/{v.unidade_uf}
@@ -85,7 +85,7 @@ export default async function PaginaVagas({ searchParams }: PageProps<"/">) {
                     {TIPOS_CONTRATACAO[v.tipo_contratacao as keyof typeof TIPOS_CONTRATACAO] ?? v.tipo_contratacao}
                     {v.jornada ? ` · ${v.jornada}` : ""}
                   </span>
-                  <span className="mt-4 text-sm font-medium text-marinho-700">Ver detalhes e candidatar-se →</span>
+                  <span className="mt-4 text-sm font-medium text-marca-700">Ver detalhes e candidatar-se →</span>
                 </Link>
               </li>
             ))}

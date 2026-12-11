@@ -3,14 +3,14 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Renata Recruta — Gestão Inteligente de Talentos",
-    template: "%s · Renata Recruta",
+    default: "Renata Supermercados — Trabalhe Conosco",
+    template: "%s · Renata Supermercados",
   },
-  description: "Vagas e processos seletivos do Supermercado Renata.",
+  description: "Vagas e processos seletivos do Renata Supermercados.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b1d3a",
+  themeColor: "#003399",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

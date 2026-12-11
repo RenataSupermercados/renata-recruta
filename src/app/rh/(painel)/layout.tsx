@@ -13,6 +13,7 @@ export const metadata: Metadata = { robots: { index: false } };
 const MENU: (ItemNav & { permissao?: Permissao })[] = [
   { href: "/rh", rotulo: "Resumo do dia", icone: "LayoutDashboard", grupo: "Recrutamento" },
   { href: "/rh/vagas", rotulo: "Vagas", icone: "Briefcase", grupo: "Recrutamento", permissao: "vagas.ver" },
+  { href: "/rh/indicadores", rotulo: "Indicadores", icone: "BarChart3", grupo: "Recrutamento", permissao: "relatorios.ver" },
   { href: "/rh/configuracoes/unidades", rotulo: "Unidades", icone: "Building2", grupo: "Cadastros", permissao: "cadastros.gerenciar" },
   { href: "/rh/configuracoes/departamentos", rotulo: "Departamentos", icone: "Network", grupo: "Cadastros", permissao: "cadastros.gerenciar" },
   { href: "/rh/configuracoes/cargos", rotulo: "Cargos", icone: "Layers", grupo: "Cadastros", permissao: "cadastros.gerenciar" },
@@ -29,7 +30,7 @@ export default async function LayoutPainel({ children }: LayoutProps<"/rh">) {
 
   return (
     <div className="flex min-h-screen">
-      <aside className="hidden w-64 shrink-0 flex-col bg-marinho-950 px-3 py-5 lg:flex">
+      <aside className="hidden w-64 shrink-0 flex-col bg-marca-950 px-3 py-5 lg:flex">
         <Link href="/rh" className="mb-8 px-2">
           <Marca claro />
         </Link>
@@ -38,7 +39,7 @@ export default async function LayoutPainel({ children }: LayoutProps<"/rh">) {
         </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-3 bg-marinho-900 px-4 py-3 lg:bg-white lg:shadow-xs">
+        <header className="flex items-center justify-between gap-3 bg-marca-900 px-4 py-3 lg:bg-white lg:shadow-xs">
           <div className="flex items-center gap-2 lg:hidden">
             <MenuMovel itens={itens} />
             <Marca claro compacto />
@@ -47,7 +48,7 @@ export default async function LayoutPainel({ children }: LayoutProps<"/rh">) {
           <div className="flex items-center gap-3">
             <div className="text-right leading-tight">
               <p className="text-sm font-medium text-white lg:text-slate-900">{sessao.nome}</p>
-              <p className="text-xs text-marinho-200 lg:text-slate-500">{NOME_PAPEL[sessao.papel]}</p>
+              <p className="text-xs text-marca-200 lg:text-slate-500">{NOME_PAPEL[sessao.papel]}</p>
             </div>
             <form action={sair}>
               <button className="rounded-lg p-2 text-white hover:bg-white/10 lg:text-slate-600 lg:hover:bg-slate-100" aria-label="Sair" title="Sair">

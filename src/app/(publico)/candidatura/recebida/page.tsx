@@ -16,9 +16,9 @@ export default async function CandidaturaRecebida() {
     <div className="mx-auto max-w-2xl">
       <Cartao className="space-y-6 p-6 text-center sm:p-10">
         <CheckCircle2 className="mx-auto size-14 text-emerald-600" aria-hidden />
-        <h1 className="text-2xl font-bold text-marinho-950">Recebemos sua candidatura!</h1>
+        <h1 className="text-2xl font-bold text-marca-950">Recebemos sua candidatura!</h1>
         <p className="text-slate-700">
-          Agradecemos seu interesse em fazer parte do Supermercado Renata. Nossa equipe de Recursos Humanos analisará seu
+          Agradecemos seu interesse em fazer parte do Renata Supermercados. Nossa equipe de Recursos Humanos analisará seu
           perfil e, caso haja compatibilidade com a oportunidade, entraremos em contato.
         </p>
         {link ? (

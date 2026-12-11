@@ -21,7 +21,7 @@ export default async function PaginaUnidades({ searchParams }: PageProps<"/rh/co
       <div className="grid gap-6 xl:grid-cols-[1fr_26rem]">
         <Cartao>
           {unidades.length === 0 ? (
-            <Vazio titulo="Nenhuma unidade cadastrada" descricao="Cadastre as unidades do Supermercado Renata para abrir vagas." />
+            <Vazio titulo="Nenhuma unidade cadastrada" descricao="Cadastre as unidades do Renata Supermercados para abrir vagas." />
           ) : (
             <Tabela>
               <thead>
@@ -44,7 +44,7 @@ export default async function PaginaUnidades({ searchParams }: PageProps<"/rh/co
                     </Td>
                     <Td>{u.ativa ? <Selo cor="emerald">Ativa</Selo> : <Selo cor="zinc">Inativa</Selo>}</Td>
                     <Td className="text-right">
-                      <Link href={`?editar=${u.id}`} className="text-sm font-medium text-marinho-700 hover:underline">
+                      <Link href={`?editar=${u.id}`} className="text-sm font-medium text-marca-700 hover:underline">
                         Editar
                       </Link>
                     </Td>

@@ -51,7 +51,7 @@ export default async function PaginaUsuarios({ searchParams }: PageProps<"/rh/co
                   <Td>{u.ativo ? <Selo cor="emerald">Ativo</Selo> : <Selo cor="zinc">Bloqueado</Selo>}</Td>
                   <Td>{formatarData(u.criado_em)}</Td>
                   <Td className="text-right">
-                    <Link href={`?editar=${u.id}`} className="text-sm font-medium text-marinho-700 hover:underline">
+                    <Link href={`?editar=${u.id}`} className="text-sm font-medium text-marca-700 hover:underline">
                       Editar
                     </Link>
                   </Td>

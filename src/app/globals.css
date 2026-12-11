@@ -1,21 +1,23 @@
 @import "tailwindcss";
 
-/* Identidade visual Renata Recruta: azul-marinho, branco e neutros; destaque com moderação.
-   Ajustar os tons quando o manual de marca oficial do Supermercado Renata for enviado. */
+/* Identidade visual do Renata Supermercados. As cores de toda a plataforma saem daqui:
+   marca-* é a cor principal (50 = mais clara, 950 = mais escura) e destaque-* a cor de apoio.
+   Cores tiradas do logotipo oficial: azul #003399 (marca-700) e vermelho #FF0000 (destaque-400). */
 @theme {
-  --color-marinho-50: #eef3fb;
-  --color-marinho-100: #d6e1f3;
-  --color-marinho-200: #adc3e6;
-  --color-marinho-300: #7e9fd3;
-  --color-marinho-400: #4f78bb;
-  --color-marinho-500: #2f5a9f;
-  --color-marinho-600: #1f4582;
-  --color-marinho-700: #163566;
-  --color-marinho-800: #10284f;
-  --color-marinho-900: #0b1d3a;
-  --color-marinho-950: #071328;
-  --color-destaque-500: #e0a100;
-  --color-destaque-600: #b88400;
+  --color-marca-50: #eef3fc;
+  --color-marca-100: #d9e3f7;
+  --color-marca-200: #b3c6ee;
+  --color-marca-300: #809fe0;
+  --color-marca-400: #4d77cf;
+  --color-marca-500: #2659bf;
+  --color-marca-600: #0d42ad;
+  --color-marca-700: #003399;
+  --color-marca-800: #002a80;
+  --color-marca-900: #002066;
+  --color-marca-950: #00154a;
+  --color-destaque-400: #ff0000; /* vermelho do logotipo */
+  --color-destaque-500: #e60000;
+  --color-destaque-600: #c40000;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -28,6 +30,6 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-marinho-500);
+  outline: 2px solid var(--color-marca-500);
   outline-offset: 2px;
 }

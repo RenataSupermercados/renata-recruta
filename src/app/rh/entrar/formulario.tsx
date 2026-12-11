@@ -23,7 +23,7 @@ export function FormularioEntrar({ erroLink }: { erroLink: boolean }) {
         Entrar
       </BotaoEnviar>
       <p className="text-center text-sm">
-        <Link href="/rh/recuperar-senha" className="text-marinho-700 hover:underline">
+        <Link href="/rh/recuperar-senha" className="text-marca-700 hover:underline">
           Esqueci minha senha
         </Link>
       </p>

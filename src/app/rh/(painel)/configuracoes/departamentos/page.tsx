@@ -37,7 +37,7 @@ export default async function PaginaDepartamentos({ searchParams }: PageProps<"/
                     <Td className="font-medium">{d.nome}</Td>
                     <Td>{d.ativo ? <Selo cor="emerald">Ativo</Selo> : <Selo cor="zinc">Inativo</Selo>}</Td>
                     <Td className="text-right">
-                      <Link href={`?editar=${d.id}`} className="text-sm font-medium text-marinho-700 hover:underline">
+                      <Link href={`?editar=${d.id}`} className="text-sm font-medium text-marca-700 hover:underline">
                         Editar
                       </Link>
                     </Td>

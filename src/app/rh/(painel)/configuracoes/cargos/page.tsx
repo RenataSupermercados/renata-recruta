@@ -35,7 +35,7 @@ export default async function PaginaCargos() {
                 {cargos.map((c) => (
                   <tr key={c.id}>
                     <Td>
-                      <Link href={`/rh/configuracoes/cargos/${c.id}`} className="font-medium text-marinho-800 hover:underline">
+                      <Link href={`/rh/configuracoes/cargos/${c.id}`} className="font-medium text-marca-800 hover:underline">
                         {c.nome}
                       </Link>
                     </Td>

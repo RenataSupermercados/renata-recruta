@@ -36,7 +36,7 @@ export default async function Titulares({ searchParams }: PageProps<"/rh/titular
         titulo="Pedidos de titulares (LGPD)"
         descricao="Solicitações de acesso, correção e exclusão feitas pelos candidatos. Prazo de referência: 15 dias."
         acoes={
-          <a href={sp.todas ? "/rh/titulares" : "/rh/titulares?todas=1"} className="text-sm font-medium text-marinho-700 hover:underline">
+          <a href={sp.todas ? "/rh/titulares" : "/rh/titulares?todas=1"} className="text-sm font-medium text-marca-700 hover:underline">
             {sp.todas ? "Ver só em aberto" : "Ver todas"}
           </a>
         }
@@ -55,7 +55,7 @@ export default async function Titulares({ searchParams }: PageProps<"/rh/titular
               <Cartao key={s.id} className="grid gap-4 p-5 lg:grid-cols-[1fr_24rem]">
                 <div className="space-y-2 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-marinho-950">{TIPOS[s.tipo]}</span>
+                    <span className="font-semibold text-marca-950">{TIPOS[s.tipo]}</span>
                     <Selo cor={s.status === "concluida" ? "emerald" : s.status === "recusada" ? "rose" : "amber"}>{STATUS[s.status]}</Selo>
                     {atrasado && <Selo cor="rose">Prazo vencido</Selo>}
                   </div>

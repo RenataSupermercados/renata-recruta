@@ -13,14 +13,14 @@ export async function generateMetadata({ params }: PageProps<"/vagas/[slug]">): 
   const vaga = await obterVagaPublica(slug);
   if (!vaga) return { title: "Vaga não encontrada" };
   const descricao = `${vaga.unidade} · ${vaga.unidade_cidade}/${vaga.unidade_uf}. Candidate-se pelo site.`;
-  return { title: vaga.titulo, description: descricao, openGraph: { title: `${vaga.titulo} — Supermercado Renata`, description: descricao } };
+  return { title: vaga.titulo, description: descricao, openGraph: { title: `${vaga.titulo} — Renata Supermercados`, description: descricao } };
 }
 
 function Secao({ titulo, texto }: { titulo: string; texto: string | null }) {
   if (!texto) return null;
   return (
     <section className="space-y-2">
-      <h2 className="text-base font-semibold text-marinho-950">{titulo}</h2>
+      <h2 className="text-base font-semibold text-marca-950">{titulo}</h2>
       <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700">{texto}</p>
     </section>
   );
@@ -42,16 +42,16 @@ export default async function PaginaVaga({ params }: PageProps<"/vagas/[slug]">)
 
   return (
     <div className="space-y-6">
-      <Link href="/" className="inline-flex items-center gap-1 text-sm text-marinho-700 hover:underline">
+      <Link href="/" className="inline-flex items-center gap-1 text-sm text-marca-700 hover:underline">
         <ArrowLeft className="size-4" aria-hidden /> Todas as vagas
       </Link>
       <Cartao className="p-6 sm:p-8">
-        <p className="text-sm font-medium text-marinho-600">{vaga.cargo}{vaga.departamento ? ` · ${vaga.departamento}` : ""}</p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight text-marinho-950">{vaga.titulo}</h1>
+        <p className="text-sm font-medium text-marca-600">{vaga.cargo}{vaga.departamento ? ` · ${vaga.departamento}` : ""}</p>
+        <h1 className="mt-1 text-3xl font-bold tracking-tight text-marca-950">{vaga.titulo}</h1>
         <dl className="mt-6 grid gap-4 sm:grid-cols-2">
           {itens.map(({ Icone, rotulo, valor }) => (
             <div key={rotulo} className="flex gap-3">
-              <Icone className="mt-0.5 size-5 text-marinho-500" aria-hidden />
+              <Icone className="mt-0.5 size-5 text-marca-500" aria-hidden />
               <div>
                 <dt className="text-xs uppercase tracking-wide text-slate-500">{rotulo}</dt>
                 <dd className="text-sm font-medium text-slate-800">{valor}</dd>

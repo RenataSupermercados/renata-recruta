@@ -45,7 +45,7 @@ export function LinkPublico({ url }: { url: string }) {
   const [copiado, setCopiado] = useState(false);
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-      <a href={url} target="_blank" rel="noopener" className="flex-1 truncate rounded-lg bg-slate-100 px-3 py-2 font-mono text-sm text-marinho-800 hover:underline">
+      <a href={url} target="_blank" rel="noopener" className="flex-1 truncate rounded-lg bg-slate-100 px-3 py-2 font-mono text-sm text-marca-800 hover:underline">
         {url}
       </a>
       <Botao

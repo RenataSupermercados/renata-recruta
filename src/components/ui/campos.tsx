@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 const base =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs placeholder:text-slate-400 focus:border-marinho-500 focus:outline-none focus:ring-2 focus:ring-marinho-200 disabled:bg-slate-100 aria-[invalid=true]:border-rose-500";
+  "w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs placeholder:text-slate-400 focus:border-marca-500 focus:outline-none focus:ring-2 focus:ring-marca-200 disabled:bg-slate-100 aria-[invalid=true]:border-rose-500";
 
 export function Entrada({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(base, "h-10", className)} {...props} />;
@@ -64,7 +64,7 @@ export function Campo({
 export function CaixaSelecao({ rotulo, className, ...props }: ComponentProps<"input"> & { rotulo: ReactNode }) {
   return (
     <label className={cn("flex items-start gap-2 text-sm text-slate-700", className)}>
-      <input type="checkbox" className="mt-0.5 size-4 rounded border-slate-300 accent-marinho-700" {...props} />
+      <input type="checkbox" className="mt-0.5 size-4 rounded border-slate-300 accent-marca-700" {...props} />
       <span>{rotulo}</span>
     </label>
   );
