@@ -7,7 +7,7 @@ import { SeloStatusVaga } from "@/components/rh/selo-status-vaga";
 import { exigirPermissaoPagina } from "@/lib/auth/dal";
 import { env } from "@/lib/env";
 import { supabaseServidor } from "@/lib/supabase/server";
-import { codigoVaga, diasUteisDaVaga, formatarDiaCurto } from "@/lib/dias-uteis";
+import { diasUteisDaVaga, formatarDiaCurto } from "@/lib/dias-uteis";
 import { formatarData, formatarDataHora, formatarMoeda, hojeSP } from "@/lib/texto";
 import { ORIGENS } from "@/lib/validacao/candidatura";
 import { STATUS_PUBLICADOS, STATUS_VAGA, TIPOS_CONTRATACAO, type StatusVaga } from "@/lib/validacao/vaga";
@@ -72,7 +72,7 @@ export default async function PaginaVaga({ params, searchParams }: PageProps<"/r
     ["Aprovação", vaga.data_aprovacao ? formatarData(vaga.data_aprovacao) : null],
     ["Abertura", formatarDiaCurto(vaga.data_abertura)],
     ["Integração", vaga.data_integracao ? formatarDiaCurto(vaga.data_integracao) : null],
-    ["Inscrições até", vaga.data_encerramento ? formatarData(vaga.data_encerramento) : null],
+    ["Prazo de encerramento", vaga.data_encerramento ? formatarData(vaga.data_encerramento) : null],
     ["Proposta aceita", vaga.data_fechamento ? formatarData(vaga.data_fechamento) : null],
     [
       "Dias úteis",
@@ -93,7 +93,7 @@ export default async function PaginaVaga({ params, searchParams }: PageProps<"/r
             {vaga.titulo} <SeloStatusVaga status={status} />
           </span>
         }
-        descricao={`${codigoVaga(vaga.numero)} · criada em ${formatarDataHora(vaga.criado_em)}${vaga.versao_criterios ? ` · critérios v${vaga.versao_criterios}` : ""}`}
+        descricao={`Vaga #${vaga.numero} · criada em ${formatarDataHora(vaga.criado_em)}${vaga.versao_criterios ? ` · critérios v${vaga.versao_criterios}` : ""}`}
         acoes={
           podeGerenciar ? (
             <>
