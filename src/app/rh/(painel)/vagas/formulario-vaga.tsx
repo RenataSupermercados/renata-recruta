@@ -189,7 +189,7 @@ export function FormularioVaga({
           <p className="text-sm text-slate-500">Uso interno do RH. Não aparece no portal de vagas.</p>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
-          <Campo rotulo="Motivo" nome="motivo" erros={e.motivo} ajuda={motivos.length ? undefined : "Cadastre os motivos em Ajustes › Listas e mensagens."}>
+          <Campo rotulo="Motivo" nome="motivo" erros={e.motivo} ajuda={motivos.length ? undefined : "Cadastre os motivos em Configurações › Listas e mensagens."}>
             <Selecao id="motivo" name="motivo" defaultValue={v?.motivo ?? ""}>
               <option value="">—</option>
               {opcoesMotivo.map((m) => (
@@ -213,15 +213,6 @@ export function FormularioVaga({
           </Campo>
           <Campo rotulo="Data de aprovação" nome="data_aprovacao" erros={e.data_aprovacao} ajuda="A contagem de dias úteis começa aqui.">
             <Entrada id="data_aprovacao" name="data_aprovacao" type="date" defaultValue={v?.data_aprovacao ?? (v ? "" : hoje)} />
-          </Campo>
-          <Campo
-            rotulo="Abertura do processo"
-            nome="data_abertura"
-            erros={e.data_abertura}
-            obrigatorio
-            ajuda={abertura && diaDaSemana(abertura) !== 2 ? `Atenção: ${formatarDiaCurto(abertura)} não é terça-feira.` : "Combinado: abrir na terça-feira."}
-          >
-            <Entrada id="data_abertura" name="data_abertura" type="date" value={abertura} onChange={(ev) => aoMudarAbertura(ev.target.value)} />
           </Campo>
           <Campo rotulo="Integração" nome="data_integracao" erros={e.data_integracao} ajuda="Sugerida: 6 dias depois da abertura.">
             <Entrada
@@ -247,7 +238,16 @@ export function FormularioVaga({
           <Campo rotulo="Quantidade de vagas" nome="quantidade" erros={e.quantidade} obrigatorio>
             <Entrada id="quantidade" name="quantidade" type="number" min={1} max={500} defaultValue={v?.quantidade ?? 1} />
           </Campo>
-          <Campo rotulo="Inscrições até" nome="data_encerramento" erros={e.data_encerramento} ajuda="Prazo exibido no portal de vagas.">
+          <Campo
+            rotulo="Data de abertura"
+            nome="data_abertura"
+            erros={e.data_abertura}
+            obrigatorio
+            ajuda={abertura && diaDaSemana(abertura) !== 2 ? `Atenção: ${formatarDiaCurto(abertura)} não é terça-feira.` : undefined}
+          >
+            <Entrada id="data_abertura" name="data_abertura" type="date" value={abertura} onChange={(ev) => aoMudarAbertura(ev.target.value)} />
+          </Campo>
+          <Campo rotulo="Prazo para encerramento" nome="data_encerramento" erros={e.data_encerramento}>
             <Entrada id="data_encerramento" name="data_encerramento" type="date" defaultValue={v?.data_encerramento ?? ""} />
           </Campo>
           <Campo rotulo="Tipo de contratação" nome="tipo_contratacao" erros={e.tipo_contratacao} obrigatorio>
@@ -265,7 +265,7 @@ export function FormularioVaga({
           <Campo rotulo="Horário de trabalho" nome="horario" erros={e.horario}>
             <Entrada id="horario" name="horario" defaultValue={v?.horario ?? ""} placeholder="Ex.: 14h às 22h20" />
           </Campo>
-          <Campo rotulo="Turno / escala" nome="escala" erros={e.escala}>
+          <Campo rotulo="Escala" nome="escala" erros={e.escala}>
             <Entrada id="escala" name="escala" defaultValue={v?.escala ?? ""} placeholder="Ex.: 6x1" />
           </Campo>
           <Campo rotulo="Salário (R$)" nome="salario" erros={e.salario}>
@@ -289,7 +289,7 @@ export function FormularioVaga({
           <AreaTexto id="atividades" name="atividades" rows={4} defaultValue={v?.atividades ?? ""} />
         </Campo>
         <div className="grid gap-4 md:grid-cols-2">
-          <Campo rotulo="Requisitos eliminatórios / obrigatórios" nome="requisitos_obrigatorios" erros={e.requisitos_obrigatorios}>
+          <Campo rotulo="Requisitos obrigatórios" nome="requisitos_obrigatorios" erros={e.requisitos_obrigatorios}>
             <AreaTexto id="requisitos_obrigatorios" name="requisitos_obrigatorios" defaultValue={v?.requisitos_obrigatorios ?? ""} />
           </Campo>
           <Campo rotulo="Requisitos desejáveis" nome="requisitos_desejaveis" erros={e.requisitos_desejaveis}>

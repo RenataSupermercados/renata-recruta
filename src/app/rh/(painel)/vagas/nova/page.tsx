@@ -17,7 +17,7 @@ export default async function NovaVaga() {
       <CabecalhoPagina titulo="Nova vaga" descricao="A vaga nasce como rascunho. Depois configure os critérios e publique." acoes={<BotaoLink href="/rh/vagas" variante="secundario">Cancelar</BotaoLink>} />
       {faltam.length > 0 ? (
         <Aviso tipo="atencao" titulo="Cadastros necessários">
-          Antes de abrir vagas, cadastre {faltam.join(" e ")} em Ajustes.
+          Antes de abrir vagas, cadastre {faltam.join(" e ")} em Cadastros.
         </Aviso>
       ) : (
         <Cartao className="p-5 sm:p-8">
