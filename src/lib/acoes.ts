@@ -19,6 +19,12 @@ const MENSAGENS_BANCO: Record<string, string> = {
   ULTIMO_ADMIN: "Deve existir ao menos um administrador ativo.",
   CARGO_NAO_ENCONTRADO: "Cargo não encontrado.",
   USUARIO_NAO_ENCONTRADO: "Usuário não encontrado.",
+  CANDIDATURA_NAO_ENCONTRADA: "Candidatura não encontrada.",
+  MOTIVO_OBRIGATORIO_CANDIDATURA: "Informe o motivo para encerrar a candidatura (reprovação, banco de talentos ou desistência).",
+  MESMA_ETAPA: "A candidatura já está nessa etapa.",
+  ETAPA_INVALIDA: "Etapa inválida.",
+  OBSERVACAO_VAZIA: "Escreva a observação antes de salvar.",
+  NOTAS_INVALIDAS: "As notas devem ser de 1 a 4.",
 };
 
 export function mensagemErroBanco(erro: { message?: string; code?: string } | null | undefined): string {

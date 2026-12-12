@@ -13,6 +13,7 @@ export const metadata: Metadata = { robots: { index: false } };
 const MENU: (ItemNav & { permissao?: Permissao })[] = [
   { href: "/rh", rotulo: "Resumo do dia", icone: "LayoutDashboard", grupo: "Recrutamento" },
   { href: "/rh/vagas", rotulo: "Vagas", icone: "Briefcase", grupo: "Recrutamento", permissao: "vagas.ver" },
+  { href: "/rh/candidatos", rotulo: "Candidatos", icone: "UserSearch", grupo: "Recrutamento", permissao: "candidatos.ver" },
   { href: "/rh/indicadores", rotulo: "Indicadores", icone: "BarChart3", grupo: "Recrutamento", permissao: "relatorios.ver" },
   { href: "/rh/configuracoes/unidades", rotulo: "Unidades", icone: "Building2", grupo: "Cadastros", permissao: "cadastros.gerenciar" },
   { href: "/rh/configuracoes/departamentos", rotulo: "Departamentos", icone: "Network", grupo: "Cadastros", permissao: "cadastros.gerenciar" },

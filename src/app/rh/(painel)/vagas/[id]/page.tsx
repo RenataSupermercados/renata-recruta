@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Pencil } from "lucide-react";
 import { Aviso, Cartao, CartaoCabecalho, CabecalhoPagina, Selo, Tabela, Td, Th, Vazio } from "@/components/ui/basicos";
@@ -172,7 +173,9 @@ export default async function PaginaVaga({ params, searchParams }: PageProps<"/r
                     {candidaturas.map((c) => (
                       <tr key={c.id}>
                         <Td>
-                          <p className="font-medium">{c.candidatos?.nome ?? c.dados_formulario?.nome ?? "—"}</p>
+                          <Link href={`/rh/candidatos?vaga=${id}&c=${c.id}`} className="font-medium text-marca-800 hover:underline">
+                            {c.candidatos?.nome ?? c.dados_formulario?.nome ?? "—"}
+                          </Link>
                           <p className="text-xs text-slate-500">{c.candidatos?.cidade ?? c.dados_formulario?.cidade ?? ""}</p>
                         </Td>
                         <Td>{c.dados_formulario?.escolaridade ?? "—"}</Td>
