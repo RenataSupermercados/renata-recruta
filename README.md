@@ -28,7 +28,19 @@ Plataforma de Recrutamento e Seleção do Supermercado Renata. Planejamento comp
 | Painel | Resumo do dia com números reais (mostra "Sem dados" quando não há) e vagas com prazo vencido | `/rh` |
 | LGPD e segurança | Pedidos de titulares com prazo, auditoria imutável (quem criou/alterou o quê, sem copiar dados pessoais no log), currículos em bucket privado, cabeçalhos de segurança | `/rh/titulares`, `/rh/auditoria` |
 
-Cada currículo recebido entra numa fila (`fila_tarefas`) para antivírus, leitura e análise por IA, que serão processadas a partir da **Fase 2**. Até lá ele fica com status "pendente" e não é lido por IA.
+## Análise de currículos e entrevistas (dez/2026, SQL `implantacao/6-analise-e-entrevistas.sql`)
+
+| Área | Funcionalidade | Onde |
+|---|---|---|
+| Leitura do currículo | Logo depois da candidatura, o servidor lê o texto do PDF (`unpdf`) ou DOCX (`mammoth`) e guarda em `curriculos.texto_extraido`. PDF só com imagem fica marcado como "sem texto legível". Botão "Ler/Analisar currículos pendentes" refaz o que faltou | `/rh/candidatos` |
+| Busca por palavra | Busca no texto de todos os currículos da vaga, sem acento e sem diferenciar maiúsculas | `/rh/candidatos` |
+| Análise da IA (apoio) | Adaptador `src/lib/ia` (Claude padrão, `ANTHROPIC_API_KEY`). Antes de enviar, retira nome, e-mail, telefone, CPF e CEP do texto. Devolve resumo, cada critério da vaga como atende/parcial/não identificado com o trecho que comprova, pontos a confirmar e perguntas para a entrevista. Nota de 0 a 100 calculada pelos pesos dos critérios (etiqueta amarela). Critério eliminatório só gera alerta. Nunca aprova nem reprova. Sem chave, aparece "não configurada" | ficha do candidato |
+| Horários por vaga | RH abre horários do dia em lote (janelas e duração de Listas e mensagens) | `/rh/entrevistas` |
+| Agendamento | Pela ficha: agenda num horário livre ou em data/hora livre; remarcar mantém histórico; um horário atende um candidato só (garantido no banco). Etapa vai para "Entrevista agendada" e, ao marcar realizada, "Entrevista realizada" | ficha do candidato |
+| Link para o candidato escolher | Link seguro (só o hash no banco, vale 7 dias, um novo cancela o anterior), enviado pelo WhatsApp com mensagem editável. O candidato vê só horários livres, escolhe e pode trocar até 2 h antes | `/agendar/[token]` |
+| Agenda | Entrevistas por dia e por vaga, com realizada/faltou, link do Google Agenda e arquivo .ics (Outlook/celular) | `/rh/entrevistas` |
+
+A ligação direta com a API do Google Calendar (criar evento sozinho e consultar livre/ocupado) fica para quando houver credenciais do Google; até lá, o botão "Google Agenda" abre o evento preenchido para salvar com um clique.
 
 ## O que depende de configuração externa
 
@@ -37,7 +49,8 @@ Cada currículo recebido entra numa fila (`fila_tarefas`) para antivírus, leitu
 | Banco, login e arquivos | Pronto para conectar | Projeto Supabase (recomendado região São Paulo, `sa-east-1`) |
 | E-mail de convite e recuperação de senha | Funciona com o SMTP do Supabase | Para produção, configurar SMTP próprio (ex.: Resend) em Supabase > Authentication > SMTP |
 | Link de acompanhamento por e-mail/WhatsApp | Hoje é mostrado na tela de confirmação | Fase 4 (integração de e-mail e WhatsApp Business) |
-| Antivírus, leitura de currículo e IA | Fila pronta | Fase 2 (ClamAV e chave de API do provedor de IA) |
+| Análise de currículo por IA | Pronta; leitura do arquivo e busca já funcionam sem chave | `ANTHROPIC_API_KEY` na hospedagem (opcional `IA_MODELO`) |
+| Antivírus | Não ligado | ClamAV |
 | Logotipo e cores oficiais | Assinatura provisória em azul-marinho | Enviar arquivos da marca |
 | Aviso de privacidade e prazos | Modelo pronto, painel alerta enquanto não validado | Validação do jurídico/encarregado; marcar em Configurações |
 

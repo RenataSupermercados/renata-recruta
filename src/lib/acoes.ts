@@ -25,6 +25,15 @@ const MENSAGENS_BANCO: Record<string, string> = {
   ETAPA_INVALIDA: "Etapa inválida.",
   OBSERVACAO_VAZIA: "Escreva a observação antes de salvar.",
   NOTAS_INVALIDAS: "As notas devem ser de 1 a 4.",
+  HORARIO_INVALIDO: "Confira a data e os horários (data a partir de hoje, formato 08:30-11:30).",
+  HORARIO_OCUPADO: "Esse horário já está ocupado. Escolha outro.",
+  HORARIO_NAO_ENCONTRADO: "Horário não encontrado.",
+  HORARIO_INDISPONIVEL: "Esse horário acabou de ser escolhido por outra pessoa. Escolha outro.",
+  CANDIDATURA_ENCERRADA: "Esta candidatura já foi encerrada.",
+  ENTREVISTA_NAO_ENCONTRADA: "Entrevista não encontrada.",
+  STATUS_INVALIDO: "Essa mudança não é possível para esta entrevista.",
+  CONVITE_INVALIDO: "Este link não vale mais. Peça um novo ao RH.",
+  TROCA_FORA_DO_PRAZO: "Faltam menos de 2 horas para a entrevista. Para trocar, fale com o RH.",
 };
 
 export function mensagemErroBanco(erro: { message?: string; code?: string } | null | undefined): string {

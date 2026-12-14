@@ -3,6 +3,8 @@
 import { randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { processarCandidatura } from "@/lib/analise-curriculo";
 import { errosZod, mensagemErroBanco } from "@/lib/acoes";
 import type { EstadoAcao } from "@/lib/estado-acao";
 import { validarCurriculo } from "@/lib/arquivo";
@@ -62,7 +64,7 @@ export async function enviarCandidatura(slug: string, _anterior: EstadoAcao, fd:
   }
 
   const { token, hash } = gerarToken();
-  const { error } = await db.rpc("registrar_candidatura", {
+  const { data: registro, error } = await db.rpc("registrar_candidatura", {
     p: {
       vaga_slug: slug,
       nome: d.nome,
@@ -102,6 +104,16 @@ export async function enviarCandidatura(slug: string, _anterior: EstadoAcao, fd:
     await db.storage.from("curriculos").remove([caminho]);
     console.error(JSON.stringify({ nivel: "erro", evento: "registrar_candidatura_falhou", codigo: error.code, erro: error.message }));
     return { ok: false, mensagem: mensagemErroBanco(error) };
+  }
+
+  // Lê o currículo e, com a IA configurada, prepara a análise de apoio, depois de responder ao candidato.
+  const candidaturaId = (registro as { candidatura_id?: string } | null)?.candidatura_id;
+  if (candidaturaId) {
+    after(() =>
+      processarCandidatura(candidaturaId).catch((e) =>
+        console.error(JSON.stringify({ nivel: "erro", evento: "processar_candidatura_falhou", erro: e instanceof Error ? e.message : String(e) })),
+      ),
+    );
   }
 
   (await cookies()).set("rr_acompanhamento", token, {

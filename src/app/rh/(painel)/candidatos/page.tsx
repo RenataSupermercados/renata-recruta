@@ -3,17 +3,23 @@ import Link from "next/link";
 import { FileText, MessageCircle, X } from "lucide-react";
 import { Aviso, Cartao, CabecalhoPagina, Selo, Tabela, Td, Th, Vazio, type CorSelo } from "@/components/ui/basicos";
 import { Botao } from "@/components/ui/button";
-import { Selecao } from "@/components/ui/campos";
+import { Entrada, Selecao } from "@/components/ui/campos";
+import { BotaoAcao } from "@/components/rh/entrevista-componentes";
+import { iaConfigurada } from "@/lib/ia";
+import { linkWhatsApp } from "@/lib/entrevistas";
 import { exigirPermissaoPagina } from "@/lib/auth/dal";
 import { supabaseServidor } from "@/lib/supabase/server";
 import { formatarCelular, formatarData, formatarDataHora } from "@/lib/texto";
 import { formatarDiaCurto } from "@/lib/dias-uteis";
 import { competenciasDoCargo, formatarMedia, sugestaoFicha, type ChaveNota } from "@/lib/triagem";
 import { ORIGENS } from "@/lib/validacao/candidatura";
-import { moverCandidatura, registrarObservacao, salvarAvaliacao } from "./acoes";
+import { analisarPendentesVaga, moverCandidatura, registrarObservacao, salvarAvaliacao } from "./acoes";
+import { EtiquetaIA, SecaoAnalise, SecaoEntrevista } from "./secoes";
 import { FichaAvaliacao, MoverEtapa, NovaObservacao } from "./componentes";
 
 export const metadata = { title: "Candidatos" };
+/** A análise da IA roda depois da resposta; dá tempo para terminar. */
+export const maxDuration = 300;
 
 const UUID = /^[0-9a-f-]{36}$/;
 const EM_ANDAMENTO = ["aberta", "em_recrutamento", "em_entrevistas"];
@@ -28,6 +34,7 @@ type Linha = {
   dados_formulario: Record<string, string> | null;
   candidatos?: { nome: string; cidade: string | null } | null;
   candidatura_avaliacoes: { notas: Partial<Record<ChaveNota, number>> } | null;
+  analises_ia: { nota: number | null; status: string; criado_em: string }[] | null;
 };
 
 function cor(c: string): CorSelo {
@@ -57,12 +64,14 @@ export default async function Candidatos({ searchParams }: PageProps<"/rh/candid
   const vaga = vagas.find((v) => v.id === vagaId);
   const etapaFiltro = typeof sp.etapa === "string" && etapas.some((e) => e.id === sp.etapa) ? sp.etapa : "";
   const aberta = typeof sp.c === "string" && UUID.test(sp.c) ? sp.c : "";
+  const busca = typeof sp.q === "string" ? sp.q.trim().slice(0, 100) : "";
 
   const url = (o: { etapa?: string; c?: string }) => {
     const u = new URLSearchParams();
     if (vagaId) u.set("vaga", vagaId);
     const et = o.etapa ?? etapaFiltro;
     if (et) u.set("etapa", et);
+    if (busca) u.set("q", busca);
     if (o.c) u.set("c", o.c);
     return `/rh/candidatos?${u}`;
   };
@@ -71,19 +80,26 @@ export default async function Candidatos({ searchParams }: PageProps<"/rh/candid
   if (vagaId) {
     const { data, error } = await db
       .from("candidaturas")
-      .select(`id, recebida_em, origem, etapa_id, dados_formulario, candidatura_avaliacoes(notas)${veContato ? ", candidatos(nome, cidade)" : ""}`)
+      .select(`id, recebida_em, origem, etapa_id, dados_formulario, candidatura_avaliacoes(notas), analises_ia(nota, status, criado_em)${veContato ? ", candidatos(nome, cidade)" : ""}`)
       .eq("vaga_id", vagaId)
       .order("recebida_em", { ascending: false })
       .limit(1000);
     if (error) throw new Error(error.message);
     todas = (data ?? []) as unknown as Linha[];
   }
+  // Busca por palavra no texto do currículo (ex.: "empilhadeira", "caixa").
+  let achados: Set<string> | null = null;
+  if (vagaId && busca) {
+    const { data: ids, error } = await db.rpc("buscar_no_curriculo", { p_vaga_id: vagaId, p_termos: busca });
+    achados = error ? new Set() : new Set((ids ?? []) as string[]);
+  }
+  const notaIA = (c: Linha) => [...(c.analises_ia ?? [])].filter((a) => a.status === "concluida").sort((a, b) => b.criado_em.localeCompare(a.criado_em))[0]?.nota ?? null;
   const cargo = vaga?.cargos?.nome ?? vaga?.titulo ?? "";
   const comp = competenciasDoCargo(cargo);
   const linhas = todas
-    .filter((c) => !etapaFiltro || c.etapa_id === etapaFiltro)
-    .map((c) => ({ c, ficha: sugestaoFicha(c.candidatura_avaliacoes?.notas ?? {}, comp) }))
-    .sort((a, b) => (b.ficha?.media ?? -1) - (a.ficha?.media ?? -1) || b.c.recebida_em.localeCompare(a.c.recebida_em));
+    .filter((c) => (!etapaFiltro || c.etapa_id === etapaFiltro) && (!achados || achados.has(c.id)))
+    .map((c) => ({ c, ficha: sugestaoFicha(c.candidatura_avaliacoes?.notas ?? {}, comp), ia: notaIA(c) }))
+    .sort((a, b) => (b.ficha?.media ?? -1) - (a.ficha?.media ?? -1) || (b.ia ?? -1) - (a.ia ?? -1) || b.c.recebida_em.localeCompare(a.c.recebida_em));
   const etapaDe = (id: string) => etapas.find((e) => e.id === id);
   const nomeDe = (c: Linha) => c.candidatos?.nome ?? c.dados_formulario?.nome ?? "Candidato";
 
@@ -110,6 +126,28 @@ export default async function Candidatos({ searchParams }: PageProps<"/rh/candid
               Ver candidatos
             </Botao>
           </form>
+          {vagaId && (
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-4 py-3">
+              <form className="flex flex-wrap items-center gap-2">
+                <input type="hidden" name="vaga" value={vagaId} />
+                {etapaFiltro && <input type="hidden" name="etapa" value={etapaFiltro} />}
+                <Entrada name="q" defaultValue={busca} placeholder="Buscar no currículo (ex.: empilhadeira)" aria-label="Buscar no texto do currículo" className="w-72 max-w-full" />
+                <Botao type="submit" variante="secundario">
+                  Buscar
+                </Botao>
+                {busca && (
+                  <Link href={url({}).replace(/&q=[^&]*/, "")} className="text-sm text-marca-800 hover:underline">
+                    Limpar busca
+                  </Link>
+                )}
+              </form>
+              {podeEditar && (
+                <BotaoAcao acao={analisarPendentesVaga.bind(null, vagaId)} textoEnviando="Enviando…">
+                  {iaConfigurada() ? "Analisar currículos pendentes com IA" : "Ler currículos pendentes"}
+                </BotaoAcao>
+              )}
+            </div>
+          )}
           <div className="flex flex-wrap gap-2 border-b border-slate-100 px-4 py-3">
             <Link href={url({ etapa: "" })} className={`rounded-full border px-3 py-1 text-sm ${!etapaFiltro ? "border-marca-700 bg-marca-700 text-white" : "border-slate-300 bg-white text-slate-700 hover:border-marca-400"}`}>
               Todas {todas.length}
@@ -129,7 +167,7 @@ export default async function Candidatos({ searchParams }: PageProps<"/rh/candid
             })}
           </div>
           {!linhas.length ? (
-            <Vazio titulo="Nenhum candidato aqui" descricao={todas.length ? "Escolha outra etapa." : "Esta vaga ainda não recebeu candidaturas."} />
+            <Vazio titulo="Nenhum candidato aqui" descricao={busca ? `Nenhum currículo desta vaga tem "${busca}". Currículos ainda não lidos não entram na busca.` : todas.length ? "Escolha outra etapa." : "Esta vaga ainda não recebeu candidaturas."} />
           ) : (
             <Tabela>
               <thead>
@@ -137,12 +175,13 @@ export default async function Candidatos({ searchParams }: PageProps<"/rh/candid
                   <Th>Candidato</Th>
                   <Th className="hidden md:table-cell">Escolaridade</Th>
                   <Th className="hidden md:table-cell">Ficha</Th>
+                  <Th className="hidden md:table-cell">IA</Th>
                   <Th>Etapa</Th>
                   <Th className="hidden sm:table-cell">Recebida</Th>
                 </tr>
               </thead>
               <tbody>
-                {linhas.map(({ c, ficha }) => {
+                {linhas.map(({ c, ficha, ia }) => {
                   const e = etapaDe(c.etapa_id);
                   return (
                     <tr key={c.id} className={aberta === c.id ? "bg-marca-50" : "hover:bg-slate-50"}>
@@ -165,6 +204,7 @@ export default async function Candidatos({ searchParams }: PageProps<"/rh/candid
                           <span className="text-slate-400">—</span>
                         )}
                       </Td>
+                      <Td className="hidden md:table-cell">{ia !== null ? <EtiquetaIA nota={ia} /> : <span className="text-slate-400">—</span>}</Td>
                       <Td>{e && <Selo cor={cor(e.cor)}>{e.nome}</Selo>}</Td>
                       <Td className="hidden sm:table-cell">{formatarData(c.recebida_em)}</Td>
                     </tr>
@@ -174,7 +214,7 @@ export default async function Candidatos({ searchParams }: PageProps<"/rh/candid
             </Tabela>
           )}
           <p className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
-            A coluna Ficha mostra a média das notas de 1 a 4 e a sugestão da regra do kit. A nota da IA entra quando a chave da IA for configurada; ela só ajuda a ordenar a fila.
+            A coluna Ficha mostra a média das notas de 1 a 4 e a sugestão da regra do kit. A etiqueta amarela é a nota de apoio da IA (0 a 100){iaConfigurada() ? "" : ", que aparece quando a chave da IA for configurada"}; ela só ajuda a ordenar a fila e nunca aprova nem reprova.
           </p>
         </Cartao>
       )}
@@ -183,7 +223,7 @@ export default async function Candidatos({ searchParams }: PageProps<"/rh/candid
         <Gaveta
           id={aberta}
           fechar={url({})}
-          vaga={{ titulo: vaga.titulo, cargo, integracao: vaga.data_integracao }}
+          vaga={{ id: vaga.id, titulo: vaga.titulo, cargo, integracao: vaga.data_integracao }}
           etapas={etapas}
           veContato={veContato}
           podeEditar={podeEditar}
@@ -205,7 +245,7 @@ async function Gaveta({
 }: {
   id: string;
   fechar: string;
-  vaga: { titulo: string; cargo: string; integracao: string | null };
+  vaga: { id: string; titulo: string; cargo: string; integracao: string | null };
   etapas: Etapa[];
   veContato: boolean;
   podeEditar: boolean;
@@ -219,7 +259,7 @@ async function Gaveta({
       .eq("id", id)
       .maybeSingle(),
     db.from("candidatura_movimentacoes").select("id, criado_em, motivo, observacao, etapa_anterior_id, etapa_nova_id, usuarios(nome)").eq("candidatura_id", id).order("criado_em", { ascending: false }).limit(50),
-    db.from("configuracoes").select("chave, valor").or("chave.like.whatsapp.%,chave.like.testes.%,chave.eq.entrevista.endereco"),
+    db.from("configuracoes").select("chave, valor").or("chave.like.whatsapp.%,chave.like.testes.%,chave.like.entrevista.%"),
   ]);
   if (!ca) {
     return (
@@ -247,7 +287,7 @@ async function Gaveta({
   const nomeEtapa = (eid: string | null) => etapas.find((e) => e.id === eid)?.nome ?? "—";
   const c = Object.fromEntries((cfg ?? []).map((x) => [x.chave, String(x.valor ?? "")]));
 
-  const telefone = d.candidatos?.telefone?.replace(/\D/g, "") ?? "";
+  const telefone = d.candidatos?.telefone ?? "";
   const dadosMsg = {
     nome: nome.split(" ")[0],
     cargo: vaga.cargo || vaga.titulo,
@@ -298,7 +338,7 @@ async function Gaveta({
           mensagens.map(([rotulo, k]) => (
             <a
               key={k}
-              href={`https://wa.me/${telefone}?text=${encodeURIComponent(preencher(c[k], dadosMsg))}`}
+              href={linkWhatsApp(telefone, preencher(c[k], dadosMsg)) ?? undefined}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-sm font-medium text-white hover:bg-emerald-700"
@@ -319,6 +359,23 @@ async function Gaveta({
               </div>
             ))}
         </dl>
+      </Secao>
+
+      <Secao titulo="Análise do currículo">
+        <SecaoAnalise candidaturaId={d.id} curriculoId={d.curriculo_id} podeEditar={podeEditar} veCurriculo={veCurriculo} />
+      </Secao>
+
+      <Secao titulo="Entrevista">
+        <SecaoEntrevista
+          candidaturaId={d.id}
+          vagaId={vaga.id}
+          podeEditar={podeEditar}
+          veContato={veContato}
+          telefone={d.candidatos?.telefone ?? null}
+          nome={nome}
+          cargo={vaga.cargo || vaga.titulo}
+          cfg={c}
+        />
       </Secao>
 
       {podeEditar && (

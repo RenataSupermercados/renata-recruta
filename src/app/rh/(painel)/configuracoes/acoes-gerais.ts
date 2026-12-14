@@ -108,6 +108,7 @@ const listasSchema = z.object({
   "entrevista.janelas": linhas(10, 20).refine((js) => js.every((j) => /^\d{2}:\d{2}-\d{2}:\d{2}$/.test(j) && j.slice(0, 5) < j.slice(6)), "Use o formato 08:30-11:30, um por linha."),
   "entrevista.duracao_min": z.coerce.number().int().min(10).max(240),
   "whatsapp.msg_testes": mensagem,
+  "whatsapp.msg_convite_entrevista": z.string().trim().max(2000).refine((v) => !v || v.includes("{link}"), "A mensagem precisa ter {link}, onde entra o link do agendamento."),
   "whatsapp.msg_entrevista": mensagem,
   "whatsapp.msg_aprovacao": mensagem,
   "whatsapp.msg_retorno": mensagem,
@@ -126,12 +127,13 @@ export async function salvarListasMensagens(_e: EstadoAcao, fd: FormData): Promi
     }
     const db = await supabaseServidor();
     for (const [chave, valor] of Object.entries(parsed.data)) {
+      if (chave === "whatsapp.msg_convite_entrevista" && !valor) continue;
       const { error, count } = await db
         .from("configuracoes")
         .update({ valor, atualizado_por: sessao.id, atualizado_em: new Date().toISOString() }, { count: "exact" })
         .eq("chave", chave);
       if (error) return { ok: false, mensagem: mensagemErroBanco(error) };
-      if (!count) return { ok: false, mensagem: "Falta atualizar o banco de dados: rode o arquivo 4-modelo-vagas.sql no Supabase." };
+      if (!count) return { ok: false, mensagem: `Falta atualizar o banco de dados: rode o arquivo ${chave === "whatsapp.msg_convite_entrevista" ? "6-analise-e-entrevistas.sql" : "4-modelo-vagas.sql"} no Supabase.` };
     }
     await db.rpc("registrar_auditoria", { p_acao: "salvar_listas_mensagens", p_entidade: "configuracoes", p_entidade_id: null, p_detalhes: { chaves: Object.keys(parsed.data) } });
     revalidatePath("/rh/configuracoes/mensagens");
