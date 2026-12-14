@@ -15,10 +15,11 @@ import {
   Settings,
   ShieldCheck,
   Users,
+  UserSearch,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-const ICONES = { BarChart3, MessageSquare, LayoutDashboard, Briefcase, Building2, Network, Layers, Users, Settings, ShieldCheck, FileClock, ListChecks };
+const ICONES = { BarChart3, MessageSquare, UserSearch, LayoutDashboard, Briefcase, Building2, Network, Layers, Users, Settings, ShieldCheck, FileClock, ListChecks };
 export type ItemNav = { href: string; rotulo: string; icone: keyof typeof ICONES; grupo: string };
 
 export function Navegacao({ itens, aoNavegar }: { itens: ItemNav[]; aoNavegar?: () => void }) {
