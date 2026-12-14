@@ -10,6 +10,8 @@ import { enviarCandidatura } from "./acoes";
 import { FormularioCandidatura } from "./formulario";
 
 export const metadata: Metadata = { title: "Candidatura", robots: { index: false } };
+/** Dá tempo para ler o currículo e rodar a análise da IA depois de responder ao candidato. */
+export const maxDuration = 300;
 
 export default async function PaginaCandidatar({ params, searchParams }: PageProps<"/vagas/[slug]/candidatar">) {
   const { slug } = await params;

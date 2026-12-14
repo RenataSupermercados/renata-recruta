@@ -6,6 +6,7 @@ import { salvarListasMensagens } from "../acoes-gerais";
 
 const MENSAGENS = [
   ["whatsapp.msg_testes", "Envio dos testes"],
+  ["whatsapp.msg_convite_entrevista", "Link para escolher o horário da entrevista"],
   ["whatsapp.msg_entrevista", "Confirmação de entrevista"],
   ["whatsapp.msg_aprovacao", "Aprovação"],
   ["whatsapp.msg_retorno", "Retorno negativo"],
@@ -62,8 +63,8 @@ export function FormularioListas({ cfg }: { cfg: Record<string, unknown> }) {
             <div>
               <h2 className="font-semibold text-marca-950">Mensagens de WhatsApp</h2>
               <p className="text-sm text-slate-500">
-                Use {"{nome}"}, {"{cargo}"}, {"{data}"}, {"{hora}"}, {"{endereco}"}, {"{herrmann}"}, {"{veca}"} e {"{integracao}"}: o sistema troca pelos dados do
-                candidato e da vaga. Os botões que abrem o WhatsApp com a mensagem pronta chegam junto com a ficha do candidato (Fase 2).
+                Use {"{nome}"}, {"{cargo}"}, {"{data}"}, {"{hora}"}, {"{endereco}"}, {"{herrmann}"}, {"{veca}"}, {"{integracao}"} e {"{link}"} (link para o candidato escolher o horário): o sistema troca pelos
+                dados do candidato e da vaga. Os botões que abrem o WhatsApp com a mensagem pronta ficam na ficha do candidato, em Candidatos.
               </p>
             </div>
             <div className="grid gap-4 md:grid-cols-2">

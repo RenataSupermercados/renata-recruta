@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  CalendarDays,
   Briefcase,
   Building2,
   FileClock,
@@ -19,7 +20,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-const ICONES = { BarChart3, MessageSquare, UserSearch, LayoutDashboard, Briefcase, Building2, Network, Layers, Users, Settings, ShieldCheck, FileClock, ListChecks };
+const ICONES = { BarChart3, CalendarDays, MessageSquare, UserSearch, LayoutDashboard, Briefcase, Building2, Network, Layers, Users, Settings, ShieldCheck, FileClock, ListChecks };
 export type ItemNav = { href: string; rotulo: string; icone: keyof typeof ICONES; grupo: string };
 
 export function Navegacao({ itens, aoNavegar }: { itens: ItemNav[]; aoNavegar?: () => void }) {
