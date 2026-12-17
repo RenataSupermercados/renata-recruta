@@ -128,3 +128,19 @@ export async function duplicarVaga(id: string): Promise<EstadoAcao> {
   if (novoId) redirect(`/rh/vagas/${novoId}?duplicada=1`);
   return r;
 }
+
+/** Exclui a vaga de fato. O banco só permite quando ela não tem nenhuma candidatura. */
+export async function excluirVaga(id: string): Promise<EstadoAcao> {
+  const r = await executarAcao(async () => {
+    await exigirPermissaoAcao("vagas.gerenciar");
+    if (!uuid.safeParse(id).success) return { ok: false, mensagem: "Vaga inválida." };
+    const db = await supabaseServidor();
+    const { error } = await db.rpc("excluir_vaga", { p_vaga_id: id });
+    if (error) return { ok: false, mensagem: mensagemErroBanco(error) };
+    revalidatePath("/rh/vagas");
+    revalidatePath("/rh");
+    return { ok: true };
+  });
+  if (r.ok) redirect("/rh/vagas?excluida=1");
+  return r;
+}

@@ -12,8 +12,8 @@ import { diasUteisDaVaga, formatarDiaCurto } from "@/lib/dias-uteis";
 import { formatarData, formatarDataHora, formatarMoeda, hojeSP } from "@/lib/texto";
 import { ORIGENS } from "@/lib/validacao/candidatura";
 import { STATUS_PUBLICADOS, STATUS_VAGA, TIPOS_CONTRATACAO, type StatusVaga } from "@/lib/validacao/vaga";
-import { alterarStatusVaga, duplicarVaga, salvarCriteriosVaga } from "../acoes";
-import { AlterarStatus, BotaoDuplicar, LinkPublico } from "./componentes";
+import { alterarStatusVaga, duplicarVaga, excluirVaga, salvarCriteriosVaga } from "../acoes";
+import { AlterarStatus, BotaoDuplicar, ExcluirVaga, LinkPublico } from "./componentes";
 
 export const metadata = { title: "Vaga" };
 
@@ -199,6 +199,14 @@ export default async function PaginaVaga({ params, searchParams }: PageProps<"/r
               <CartaoCabecalho titulo="Status da vaga" />
               <div className="p-5">
                 <AlterarStatus statusAtual={status} acao={alterarStatusVaga.bind(null, id)} podeAprovar={sessao.permissoes.has("vagas.aprovar")} />
+              </div>
+            </Cartao>
+          )}
+          {podeGerenciar && (
+            <Cartao>
+              <CartaoCabecalho titulo="Excluir vaga" />
+              <div className="p-5">
+                <ExcluirVaga acao={excluirVaga.bind(null, id)} titulo={vaga.titulo} totalCandidaturas={veCandidatos ? (candidaturasRes.count ?? 0) : null} />
               </div>
             </Cartao>
           )}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { Cartao, CabecalhoPagina, Tabela, Td, Th, Vazio } from "@/components/ui/basicos";
+import { Aviso, Cartao, CabecalhoPagina, Tabela, Td, Th, Vazio } from "@/components/ui/basicos";
 import { Botao, BotaoLink } from "@/components/ui/button";
 import { Entrada, Selecao } from "@/components/ui/campos";
 import { SeloStatusVaga } from "@/components/rh/selo-status-vaga";
@@ -62,6 +62,11 @@ export default async function PaginaVagas({ searchParams }: PageProps<"/rh/vagas
           ) : undefined
         }
       />
+      {sp.excluida && (
+        <div className="mb-6">
+          <Aviso tipo="sucesso">Vaga excluída. A exclusão ficou registrada na auditoria.</Aviso>
+        </div>
+      )}
       <Cartao>
         <form className="grid gap-3 border-b border-slate-100 p-4 md:grid-cols-[1fr_12rem_12rem_12rem_auto]">
           <Entrada name="q" defaultValue={q} placeholder="Buscar pelo título" aria-label="Buscar pelo título" />

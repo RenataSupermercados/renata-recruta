@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy } from "lucide-react";
+import { Copy, Trash2 } from "lucide-react";
 import { useActionState, useState, useTransition } from "react";
 import { Aviso } from "@/components/ui/basicos";
 import { Botao } from "@/components/ui/button";
@@ -84,5 +84,60 @@ export function BotaoDuplicar({ acao }: { acao: () => Promise<EstadoAcao> }) {
       </Botao>
       {erro && <span className="text-sm text-rose-600">{erro}</span>}
     </>
+  );
+}
+
+export function ExcluirVaga({ acao, titulo, totalCandidaturas }: { acao: () => Promise<EstadoAcao>; titulo: string; totalCandidaturas: number | null }) {
+  const [confirmando, setConfirmando] = useState(false);
+  const [pendente, iniciar] = useTransition();
+  const [erro, setErro] = useState<string | null>(null);
+
+  if (totalCandidaturas && totalCandidaturas > 0) {
+    return (
+      <p className="text-sm text-slate-600">
+        Esta vaga tem {totalCandidaturas} {totalCandidaturas === 1 ? "candidatura" : "candidaturas"} e não pode ser excluída, porque os dados dos candidatos e o histórico precisam ser guardados. Para tirá-la do ar, escolha
+        &quot;Cancelada&quot; ou &quot;Encerrada&quot; em Status da vaga.
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {erro && <Aviso tipo="erro">{erro}</Aviso>}
+      {!confirmando ? (
+        <>
+          <p className="text-sm text-slate-600">Apaga a vaga de vez, com os critérios e o histórico dela. Use para vagas criadas por engano.</p>
+          <Botao type="button" variante="secundario" className="border-rose-300 text-rose-700 hover:bg-rose-50" onClick={() => setConfirmando(true)}>
+            <Trash2 className="size-4" /> Excluir vaga
+          </Botao>
+        </>
+      ) : (
+        <div className="space-y-3 rounded-lg border border-rose-200 bg-rose-50 p-3">
+          <p className="text-sm font-medium text-rose-900">Tem certeza que deseja excluir a vaga &quot;{titulo}&quot;? Isso não pode ser desfeito.</p>
+          <div className="flex flex-wrap gap-2">
+            <Botao
+              type="button"
+              variante="perigo"
+              disabled={pendente}
+              onClick={() =>
+                iniciar(async () => {
+                  setErro(null);
+                  const r = await acao();
+                  if (!r.ok) {
+                    setErro(r.mensagem ?? "Não foi possível excluir.");
+                    setConfirmando(false);
+                  }
+                })
+              }
+            >
+              {pendente ? "Excluindo…" : "Sim, excluir"}
+            </Botao>
+            <Botao type="button" variante="secundario" disabled={pendente} onClick={() => setConfirmando(false)}>
+              Não, voltar
+            </Botao>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

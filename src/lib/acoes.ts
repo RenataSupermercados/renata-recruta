@@ -15,6 +15,7 @@ const MENSAGENS_BANCO: Record<string, string> = {
   MOTIVO_OBRIGATORIO: "Informe o motivo para pausar, cancelar ou encerrar a vaga.",
   VAGA_FINALIZADA: "Os critérios de uma vaga finalizada não podem ser alterados.",
   VAGA_NAO_ENCONTRADA: "Vaga não encontrada.",
+  VAGA_COM_CANDIDATURAS: "Esta vaga já tem candidaturas e não pode ser excluída. Para tirá-la do ar, use \"Cancelada\" ou \"Encerrada\" em Status da vaga.",
   VAGA_INDISPONIVEL: "Esta vaga não está mais recebendo candidaturas.",
   ULTIMO_ADMIN: "Deve existir ao menos um administrador ativo.",
   CARGO_NAO_ENCONTRADO: "Cargo não encontrado.",

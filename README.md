@@ -42,6 +42,10 @@ Plataforma de Recrutamento e Seleção do Supermercado Renata. Planejamento comp
 
 A ligação direta com a API do Google Calendar (criar evento sozinho e consultar livre/ocupado) fica para quando houver credenciais do Google; até lá, o botão "Google Agenda" abre o evento preenchido para salvar com um clique.
 
+## Excluir vaga (dez/2026, SQL `implantacao/7-excluir-vaga.sql`)
+
+Cartão "Excluir vaga" na página da vaga, abaixo de "Status da vaga", para quem pode gerenciar vagas. Pede confirmação e apaga de vez a vaga com os critérios, o histórico de status e os horários de entrevista dela. Só vale para vagas **sem nenhuma candidatura** (o banco garante, pela função `excluir_vaga`); com candidaturas, o cartão orienta usar "Cancelada" ou "Encerrada", para guardar os dados dos candidatos (LGPD) e o histórico. Cada exclusão fica na auditoria (ação `excluir_vaga`, com número, título e status da vaga).
+
 ## O que depende de configuração externa
 
 | Item | Situação | O que é preciso |
