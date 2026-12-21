@@ -28,7 +28,5 @@ export function montarPedido(e: EntradaAnalise): string {
     .filter(([k, v]) => v && !["nome", "cidade", "bairro"].includes(k))
     .map(([k, v]) => `${k}: ${v}`)
     .join("\n");
-  return `<vaga>\n${vaga}</vaga>\n\n<criterios>\n${criterios}\n</criterios>\n\n<respostas_formulario>\n${form || "(sem respostas)"}\n</respostas_formulario>\n\n${
-    e.curriculoTexto ? `<curriculo>\n${e.curriculoTexto}\n</curriculo>` : "O currículo está no documento anexo (arquivo digitalizado)."
-  }`;
+  return `<vaga>\n${vaga}</vaga>\n\n<criterios>\n${criterios}\n</criterios>\n\n<respostas_formulario>\n${form || "(sem respostas)"}\n</respostas_formulario>\n\n<curriculo>\n${e.curriculoTexto}\n</curriculo>`;
 }

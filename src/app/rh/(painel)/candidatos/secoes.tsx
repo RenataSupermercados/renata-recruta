@@ -103,7 +103,11 @@ export async function SecaoAnalise({ candidaturaId, curriculoId, podeEditar, veC
       {a?.status === "erro" && <p className="rounded-lg bg-rose-50 px-3 py-2 text-rose-800">Última tentativa de análise falhou: {a.erro}</p>}
       {processando && <p className="rounded-lg bg-slate-50 px-3 py-2 text-slate-600">Análise em andamento. Atualize a página em instantes.</p>}
 
-      {c && c.status_extracao === "erro" && <p className="text-xs text-amber-800">Leitura do arquivo: {c.erro_extracao}{comIa ? " A IA lê o PDF digitalizado direto do arquivo." : ""}</p>}
+      {c && c.status_extracao === "erro" && (
+        <p className="rounded-lg bg-amber-50 px-3 py-2 text-amber-900">
+          <span className="font-medium">Leitura manual.</span> {c.erro_extracao} Para proteger os dados pessoais, este arquivo não é enviado à IA: abra o currículo e avalie você mesmo.
+        </p>
+      )}
       {c?.texto_extraido && (
         <details>
           <summary className="cursor-pointer text-marca-800">Ver o texto do currículo</summary>
@@ -114,7 +118,15 @@ export async function SecaoAnalise({ candidaturaId, curriculoId, podeEditar, veC
       {podeEditar && curriculoId && !processando && (
         <BotaoAcao acao={analisarCurriculo.bind(null, candidaturaId)} textoEnviando={comIa ? "Analisando… (até 1 minuto)" : "Lendo…"}>
           <Sparkles className="size-4" aria-hidden />
-          {comIa ? (a?.status === "concluida" ? "Analisar de novo com IA" : "Analisar com IA") : c?.texto_extraido ? "Ler o currículo de novo" : "Ler o currículo"}
+          {c?.status_extracao === "erro"
+            ? "Tentar ler o arquivo de novo"
+            : comIa
+              ? a?.status === "concluida"
+                ? "Analisar de novo com IA"
+                : "Analisar com IA"
+              : c?.texto_extraido
+                ? "Ler o currículo de novo"
+                : "Ler o currículo"}
         </BotaoAcao>
       )}
     </div>

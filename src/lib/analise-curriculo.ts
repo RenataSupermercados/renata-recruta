@@ -5,6 +5,9 @@ import { extrairTextoCurriculo } from "@/lib/curriculo/extrair";
 import { provedorIA } from "@/lib/ia";
 import { calcularNota, ErroIA, VERSAO_PROMPT, type CriterioVaga } from "@/lib/ia/tipos";
 
+export const MENSAGEM_LEITURA_MANUAL =
+  "O currículo não tem texto legível (provavelmente é uma foto ou digitalização). Para proteger os dados pessoais, ele não é enviado à IA: abra o arquivo e faça a leitura manual.";
+
 /**
  * Lê o currículo (se ainda não foi lido) e, com a IA configurada, gera a análise de apoio.
  * Usa a chave de serviço: só chamar depois de checar a permissão de quem pediu
@@ -39,13 +42,12 @@ export async function processarCandidatura(candidaturaId: string, opcoes: { usua
 
   // 1) Leitura do arquivo.
   let texto = cv?.texto_extraido ?? null;
-  let bytes: Uint8Array | null = null;
   if (cv && !texto) {
     const baixado = await db.storage.from("curriculos").download(cv.storage_path);
     if (baixado.error || !baixado.data) {
       await db.from("curriculos").update({ status_extracao: "erro", erro_extracao: "Arquivo não encontrado no armazenamento." }).eq("id", cv.id);
     } else {
-      bytes = new Uint8Array(await baixado.data.arrayBuffer());
+      const bytes = new Uint8Array(await baixado.data.arrayBuffer());
       const r = await extrairTextoCurriculo(bytes, cv.mime);
       texto = r.ok ? r.texto : null;
       await db
@@ -60,16 +62,9 @@ export async function processarCandidatura(candidaturaId: string, opcoes: { usua
   const ia = provedorIA();
   if (!ia) return { ok: true as const, mensagem: texto ? "Currículo lido. A análise da IA liga quando a chave da IA for configurada." : "Não há texto legível no currículo." };
 
-  // PDF digitalizado (sem texto): a IA lê o próprio arquivo.
-  let pdfBase64: string | null = null;
-  if (!texto && cv?.mime === "application/pdf") {
-    if (!bytes) {
-      const baixado = await db.storage.from("curriculos").download(cv.storage_path);
-      if (baixado.data) bytes = new Uint8Array(await baixado.data.arrayBuffer());
-    }
-    if (bytes) pdfBase64 = Buffer.from(bytes).toString("base64");
-  }
-  if (!texto && !pdfBase64) return { ok: false as const, mensagem: "Não há currículo legível para a IA analisar." };
+  // Sem texto legível (PDF digitalizado, foto): o arquivo NÃO vai para a IA, porque não dá para
+  // retirar nome, contato e documentos de uma imagem antes do envio (LGPD, art. 6º, III). O RH lê o arquivo.
+  if (!texto) return { ok: false as const, mensagem: MENSAGEM_LEITURA_MANUAL };
 
   const { data: crit } = await db.from("vaga_criterios").select("nome, tipo, peso, descricao").eq("vaga_id", ca.vaga_id).order("ordem");
   const criterios = (crit ?? []) as CriterioVaga[];
@@ -87,8 +82,7 @@ export async function processarCandidatura(candidaturaId: string, opcoes: { usua
       vaga: { ...vaga, cargo: vaga.cargos?.nome ?? vaga.titulo },
       criterios,
       formulario,
-      curriculoTexto: texto ? anonimizarCurriculo(texto, nome) : null,
-      curriculoPdfBase64: pdfBase64,
+      curriculoTexto: anonimizarCurriculo(texto, nome),
     });
     const { nota, alertaEliminatorio } = calcularNota(criterios, resp);
     await db
