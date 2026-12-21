@@ -15,13 +15,13 @@ export async function processarCandidatura(candidaturaId: string, opcoes: { usua
   const { data: ca, error } = await db
     .from("candidaturas")
     .select(
-      "id, vaga_id, dados_formulario, curriculo_id, candidatos(nome), curriculos(id, storage_path, mime, texto_extraido, status_extracao), vagas(titulo, versao_criterios, requisitos_obrigatorios, requisitos_desejaveis, experiencia, escolaridade, conhecimentos, atividades, cargos(nome))",
+      "id, vaga_id, dados_formulario, curriculo_id, candidatos(nome), curriculos(id, storage_path, mime, texto_extraido, status_extracao, excluido_em), vagas(titulo, versao_criterios, requisitos_obrigatorios, requisitos_desejaveis, experiencia, escolaridade, conhecimentos, atividades, cargos(nome))",
     )
     .eq("id", candidaturaId)
     .maybeSingle();
   if (error || !ca) return { ok: false as const, mensagem: "Candidatura não encontrada." };
 
-  type Cv = { id: string; storage_path: string; mime: string; texto_extraido: string | null; status_extracao: string };
+  type Cv = { id: string; storage_path: string; mime: string; texto_extraido: string | null; status_extracao: string; excluido_em: string | null };
   type Vaga = {
     titulo: string;
     versao_criterios: number;
@@ -36,6 +36,7 @@ export async function processarCandidatura(candidaturaId: string, opcoes: { usua
   const cv = ca.curriculos as unknown as Cv | null;
   const vaga = ca.vagas as unknown as Vaga;
   const nome = (ca.candidatos as unknown as { nome: string } | null)?.nome ?? null;
+  if (cv?.excluido_em) return { ok: false as const, mensagem: "O currículo foi excluído (prazo de guarda ou pedido do candidato)." };
 
   // 1) Leitura do arquivo.
   let texto = cv?.texto_extraido ?? null;

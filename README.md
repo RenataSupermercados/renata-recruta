@@ -46,6 +46,20 @@ A ligação direta com a API do Google Calendar (criar evento sozinho e consulta
 
 Cartão "Excluir vaga" na página da vaga, abaixo de "Status da vaga", para quem pode gerenciar vagas. Pede confirmação e apaga de vez a vaga com os critérios, o histórico de status e os horários de entrevista dela. Só vale para vagas **sem nenhuma candidatura** (o banco garante, pela função `excluir_vaga`); com candidaturas, o cartão orienta usar "Cancelada" ou "Encerrada", para guardar os dados dos candidatos (LGPD) e o histórico. Cada exclusão fica na auditoria (ação `excluir_vaga`, com número, título e status da vaga).
 
+## Prazo de guarda dos dados (dez/2026, SQL `implantacao/8-retencao-dados.sql`)
+
+Cumpre o prazo de guarda informado no aviso de privacidade. Todo dia, às 3h17 (horário de Brasília), a Vercel chama `/api/rotinas/retencao`, que:
+
+1. **Anonimiza** os candidatos cujas candidaturas estão **todas** encerradas (ou cuja vaga foi encerrada, cancelada ou preenchida) há mais tempo que o prazo: **12 meses** (`lgpd.retencao_meses_candidatura`) ou **24 meses** com consentimento para o banco de talentos (`lgpd.retencao_meses_banco_talentos`). Os prazos ficam em Configurações > Geral.
+2. **Apaga do armazenamento** os arquivos dos currículos excluídos. Se algum arquivo falhar, ele entra na próxima execução.
+
+**O que sai:** nome (vira "Candidato anonimizado"), e-mail, telefone, cidade, bairro, cursos, currículo (arquivo e texto), respostas do formulário, observações das movimentações, das entrevistas e da ficha de avaliação, resumo, trechos e perguntas da análise da IA, links de acompanhamento e de agendamento, e possíveis duplicados.
+**O que fica, para os indicadores:** vaga, datas, origem, etapa, motivo da movimentação, notas da ficha e da IA, e o registro da base legal como prova (o consentimento do banco de talentos é marcado como encerrado).
+
+A data de encerramento (`candidaturas.encerrada_em`) é gravada sozinha quando a candidatura vai para uma etapa final. Nas candidaturas encerradas antes desta mudança, vale a data da última movimentação. A mesma função (`anonimizar_candidato`) pode ser usada pelo RH (permissão `titulares.gerenciar`) para atender um pedido de eliminação. Cada anonimização fica na auditoria (ação `anonimizar_candidato`, só com o motivo).
+
+**Para ligar:** rode o SQL 8 no Supabase, crie a variável `CRON_SECRET` na Vercel (`openssl rand -base64 48`) e publique. Sem `CRON_SECRET`, a rotina responde 503 e nada é anonimizado. Para conferir: Vercel > projeto > Settings > Cron Jobs (botão "Run" executa na hora) e, em seguida, Logs (evento `retencao_aplicada`).
+
 ## O que depende de configuração externa
 
 | Item | Situação | O que é preciso |
@@ -55,6 +69,7 @@ Cartão "Excluir vaga" na página da vaga, abaixo de "Status da vaga", para quem
 | Link de acompanhamento por e-mail/WhatsApp | Hoje é mostrado na tela de confirmação | Fase 4 (integração de e-mail e WhatsApp Business) |
 | Análise de currículo por IA | Pronta; leitura do arquivo e busca já funcionam sem chave | `ANTHROPIC_API_KEY` na hospedagem (opcional `IA_MODELO`) |
 | Antivírus | Não ligado | ClamAV |
+| Prazo de guarda (anonimização automática) | Pronto | `CRON_SECRET` na Vercel |
 | Logotipo e cores oficiais | Assinatura provisória em azul-marinho | Enviar arquivos da marca |
 | Aviso de privacidade e prazos | Modelo pronto, painel alerta enquanto não validado | Validação do jurídico/encarregado; marcar em Configurações |
 
@@ -77,7 +92,7 @@ No primeiro acesso, o administrador configura o aplicativo autenticador (MFA).
 
 1. **Supabase**: crie o projeto (região São Paulo). Em *Authentication > Sign In / Providers* desative "Allow new users to sign up"; em *Authentication > MFA* habilite TOTP; em *URL Configuration* defina `Site URL` = seu domínio e adicione `https://SEU-DOMINIO/auth/confirmar` às Redirect URLs.
 2. **Migrations**: `npx supabase link --project-ref SEU_REF` e `npx supabase db push`.
-3. **Hospedagem (Vercel)**: importe o repositório e defina as variáveis de `.env.example` (a `SUPABASE_SECRET_KEY` só no servidor). Gere `SEGREDO_HASH` com `openssl rand -base64 48`.
+3. **Hospedagem (Vercel)**: importe o repositório e defina as variáveis de `.env.example` (a `SUPABASE_SECRET_KEY` só no servidor). Gere `SEGREDO_HASH` e `CRON_SECRET` com `openssl rand -base64 48`.
 4. **Domínio**: aponte `renatarecruta.com.br` para a Vercel e ajuste `APP_URL`.
 5. **Primeiro administrador**: rode `npm run criar-admin -- --email ... --nome "..."` com as variáveis de produção (sem `--senha`, a pessoa recebe convite por e-mail).
 6. Use projetos separados para homologação e produção.
