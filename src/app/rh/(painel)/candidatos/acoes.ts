@@ -109,6 +109,8 @@ export async function analisarPendentesVaga(vagaId: string): Promise<EstadoAcao>
     const pendentes = ((data ?? []) as unknown as L[])
       .filter((c) => {
         if (!c.curriculos) return false;
+        // Sem texto legível: fica para leitura manual (não vai à IA). Dá para tentar ler de novo pela ficha.
+        if (c.curriculos.status_extracao === "erro") return false;
         if (!comIa) return c.curriculos.status_extracao === "pendente";
         const a = c.analises_ia ?? [];
         return !a.some((x) => x.status === "concluida" || (x.status === "processando" && new Date(x.criado_em).getTime() > recente));

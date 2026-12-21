@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { anonimizarCurriculo } from "@/lib/curriculo/anonimizar";
+import { montarPedido } from "@/lib/ia/prompt";
 import { calcularNota, type RespostaAnalise } from "@/lib/ia/tipos";
 import { deBrasilia, gerarIcs, linkGoogleAgenda, linkWhatsApp, preencherMensagem } from "@/lib/entrevistas";
 
@@ -68,5 +69,22 @@ describe("entrevistas", () => {
   });
   it("preenche a mensagem", () => {
     expect(preencherMensagem("Olá, {nome}: {link}", { nome: "Ana", link: "https://x" })).toBe("Olá, Ana: https://x");
+  });
+});
+
+describe("montarPedido", () => {
+  it("envia à IA só o texto anonimizado do currículo, nunca um arquivo anexo", () => {
+    const texto = anonimizarCurriculo("Maria Souza\nmaria@exemplo.com\n(11) 91234-5678\nOperadora de caixa por 3 anos", "Maria Souza");
+    const pedido = montarPedido({
+      vaga: { titulo: "Operador de caixa", cargo: "Operador de caixa", requisitos_obrigatorios: null, requisitos_desejaveis: null, experiencia: null, escolaridade: null, conhecimentos: null, atividades: null },
+      criterios: [],
+      formulario: {},
+      curriculoTexto: texto,
+    });
+    expect(pedido).toContain("<curriculo>\n[nome]");
+    expect(pedido).toContain("Operadora de caixa por 3 anos");
+    expect(pedido).not.toContain("Maria");
+    expect(pedido).not.toContain("maria@exemplo.com");
+    expect(pedido).not.toMatch(/anexo/i);
   });
 });

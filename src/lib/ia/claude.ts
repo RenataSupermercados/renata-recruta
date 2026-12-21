@@ -16,11 +16,7 @@ export class ProvedorClaude implements ProvedorIA {
   }
 
   async analisar(entrada: EntradaAnalise): Promise<RespostaAnalise> {
-    const conteudo: Anthropic.Beta.BetaContentBlockParam[] = [];
-    if (!entrada.curriculoTexto && entrada.curriculoPdfBase64) {
-      conteudo.push({ type: "document", source: { type: "base64", media_type: "application/pdf", data: entrada.curriculoPdfBase64 } });
-    }
-    conteudo.push({ type: "text", text: montarPedido(entrada) });
+    const conteudo: Anthropic.Beta.BetaContentBlockParam[] = [{ type: "text", text: montarPedido(entrada) }];
 
     let resposta;
     try {

@@ -38,10 +38,8 @@ export type EntradaAnalise = {
   };
   criterios: CriterioVaga[];
   formulario: Record<string, string>;
-  /** Texto já anonimizado. */
-  curriculoTexto: string | null;
-  /** PDF sem texto (digitalizado): enviado como documento quando não há texto. */
-  curriculoPdfBase64?: string | null;
+  /** Texto já anonimizado. A IA nunca recebe o arquivo original. */
+  curriculoTexto: string;
 };
 
 export interface ProvedorIA {
